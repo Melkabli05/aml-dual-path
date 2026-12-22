@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import duckdb
 import polars as pl
@@ -65,7 +65,7 @@ def validate_temporal_neighbor_cutoff(
     if delta_t_seconds < 0:
         raise ValueError(f"delta_t_seconds must be non-negative, got {delta_t_seconds}")
 
-    for idx, (t_ts, nbs) in enumerate(zip(target_timestamps, neighbor_timestamps)):
+    for idx, (t_ts, nbs) in enumerate(zip(target_timestamps, neighbor_timestamps, strict=False)):
         allowed_cutoff = int(t_ts) + int(delta_t_seconds)
         for nb_ts in nbs:
             if int(nb_ts) > allowed_cutoff:
@@ -105,7 +105,7 @@ def build_sanitized_splits(
 
     cutoff_ts = DATASET_CUTOFFS[dataset_name]
     patterns_df = parse_patterns_file(patterns_path)
-    patterns_dedup = patterns_df.select(JOIN_KEYS + ["pattern_type", "attempt_id"]).unique(
+    patterns_dedup = patterns_df.select([*JOIN_KEYS, "pattern_type", "attempt_id"]).unique(
         subset=JOIN_KEYS, keep="first"
     )
 
@@ -361,7 +361,9 @@ def build_sanitized_splits(
         "unique_accounts_sanitized": int(unique_accounts),
         "pattern_file_total_edges": int(patterns_df.height),
         "pattern_file_unique_edges": int(patterns_dedup.height),
-        "pattern_file_attempts": int(patterns_df["attempt_id"].n_unique()) if patterns_df.height else 0,
+        "pattern_file_attempts": int(patterns_df["attempt_id"].n_unique())
+        if patterns_df.height
+        else 0,
         "overall_pattern_buckets": overall_buckets,
         "payment_format_audit": [
             {
@@ -369,7 +371,9 @@ def build_sanitized_splits(
                 "total_tx": int(tot),
                 "illicit_tx": int(ill),
                 "illicit_rate": float(ill / tot) if tot > 0 else 0.0,
-                "share_of_illicit": float(ill / sanitized_illicit) if sanitized_illicit > 0 else 0.0,
+                "share_of_illicit": float(ill / sanitized_illicit)
+                if sanitized_illicit > 0
+                else 0.0,
             }
             for pf, tot, ill in payment_format_rows
         ],
@@ -386,7 +390,5 @@ def build_sanitized_splits(
         "elapsed_seconds": round(elapsed, 2),
     }
 
-    (output_dir / "audit_report.json").write_text(
-        json.dumps(report, indent=2), encoding="utf-8"
-    )
+    (output_dir / "audit_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report

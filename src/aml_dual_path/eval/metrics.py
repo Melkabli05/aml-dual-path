@@ -87,7 +87,9 @@ def compute_aml_metrics(
     pr_auc = float(average_precision_score(y_true, y_score)) if np.any(y_true == 1) else 0.0
 
     prec_f1, rec_f1, f1_val, fpr_f1 = _recall_and_fpr_at_threshold(y_true, y_score, f1_threshold)
-    _, rec_1pct, _, actual_fpr_1pct = _recall_and_fpr_at_threshold(y_true, y_score, fpr_1pct_threshold)
+    _, rec_1pct, _, actual_fpr_1pct = _recall_and_fpr_at_threshold(
+        y_true, y_score, fpr_1pct_threshold
+    )
     _, rec_05pct, _, actual_fpr_05pct = _recall_and_fpr_at_threshold(
         y_true, y_score, fpr_05pct_threshold
     )

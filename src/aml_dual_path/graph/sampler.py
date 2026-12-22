@@ -55,20 +55,20 @@ def _get_sampler_lib() -> ctypes.CDLL:
         ctypes.POINTER(ctypes.c_int32),  # in_edges
         ctypes.POINTER(ctypes.c_int64),  # in_ts
         ctypes.POINTER(ctypes.c_int32),  # target_edge_ids
-        ctypes.c_int32,                  # num_targets
-        ctypes.c_int64,                  # delta_t_seconds
-        ctypes.c_int64,                  # max_allowed_ts
-        ctypes.c_int64,                  # lookback_seconds
+        ctypes.c_int32,  # num_targets
+        ctypes.c_int64,  # delta_t_seconds
+        ctypes.c_int64,  # max_allowed_ts
+        ctypes.c_int64,  # lookback_seconds
         ctypes.POINTER(ctypes.c_int32),  # fanouts
-        ctypes.c_int32,                  # num_hops
-        ctypes.c_int32,                  # include_reverse
+        ctypes.c_int32,  # num_hops
+        ctypes.c_int32,  # include_reverse
     ]
     lib.sample_temporal_khop_cpp.restype = ctypes.POINTER(_CSampleResult)
     lib.free_sample_result.argtypes = [ctypes.POINTER(_CSampleResult)]
     lib.free_sample_result.restype = None
     lib.build_csr_and_ports_cpp.argtypes = [
-        ctypes.c_int32,                  # num_nodes
-        ctypes.c_int64,                  # num_edges
+        ctypes.c_int32,  # num_nodes
+        ctypes.c_int64,  # num_edges
         ctypes.POINTER(ctypes.c_int32),  # node_ids
         ctypes.POINTER(ctypes.c_int32),  # neighbor_ids
         ctypes.POINTER(ctypes.c_int64),  # ts
@@ -86,13 +86,13 @@ def _get_sampler_lib() -> ctypes.CDLL:
 class TemporalSubgraphBatch:
     """Sampled k-hop temporal subgraph ready for M2/M3 message passing."""
 
-    global_node_ids: np.ndarray     # int32 [N_sub]
-    ego_ids: np.ndarray             # float32 [N_sub] (1.0 for seed endpoints, 0.0 for neighbors)
-    sampled_edge_ids: np.ndarray    # int32 [E_sub]
-    edge_index: np.ndarray          # int64 [2, E_sub] (local node indices)
-    target_edge_ids: np.ndarray     # int32 [B]
-    target_local_src: np.ndarray    # int64 [B]
-    target_local_dst: np.ndarray    # int64 [B]
+    global_node_ids: np.ndarray  # int32 [N_sub]
+    ego_ids: np.ndarray  # float32 [N_sub] (1.0 for seed endpoints, 0.0 for neighbors)
+    sampled_edge_ids: np.ndarray  # int32 [E_sub]
+    edge_index: np.ndarray  # int64 [2, E_sub] (local node indices)
+    target_edge_ids: np.ndarray  # int32 [B]
+    target_local_src: np.ndarray  # int64 [B]
+    target_local_dst: np.ndarray  # int64 [B]
 
     def to_torch(
         self,
@@ -100,9 +100,9 @@ class TemporalSubgraphBatch:
         device: torch.device | str = "cpu",
     ) -> dict[str, torch.Tensor]:
         ref_ts = float(np.median(graph.ts[self.target_edge_ids]))
-        rel_ts = np.clip((graph.ts[self.sampled_edge_ids] - ref_ts) / 86400.0, -7.0, 2.0).astype(
-            np.float32
-        )
+        rel_ts = np.clip(
+            (graph.ts[self.sampled_edge_ids] - ref_ts) / SECONDS_PER_DAY, *REL_TS_CLIP_DAYS
+        ).astype(np.float32)
         target_rel_ts = np.clip(
             (graph.ts[self.target_edge_ids] - ref_ts) / 86400.0, -7.0, 2.0
         ).astype(np.float32)
@@ -124,6 +124,11 @@ class TemporalSubgraphBatch:
         }
 
 
+SECONDS_PER_DAY = 86400.0
+REL_TS_CLIP_DAYS = (-7.0, 2.0)  # relative-time feature range, in days
+DEFAULT_LOOKBACK_SECONDS = 7 * 86400
+
+
 def sample_temporal_khop_batch(
     graph: TemporalMultigraph,
     target_edge_ids: np.ndarray,
@@ -131,12 +136,19 @@ def sample_temporal_khop_batch(
     fanouts: tuple[int, ...] = (10, 10),
     max_allowed_ts: int | None = None,
     include_reverse: bool = True,
-    lookback_seconds: int = 604800,
+    lookback_seconds: int = DEFAULT_LOOKBACK_SECONDS,
 ) -> TemporalSubgraphBatch:
-    """Sample a leak-free temporal k-hop neighborhood using compiled C++17 CSR binary search."""
+    """Sample a leak-free temporal k-hop neighborhood using compiled C++17 CSR binary search.
+
+    Only edges with ``ts <= min(seed_ts + delta_t_seconds, max_allowed_ts)`` are visible, which
+    enforces the stated observation delay Δt.
+
+    Complexity: O(B * sum(fanouts) * log(deg_max)) time per batch of B seed edges (binary search
+    in the time-sorted CSR row per sampled neighbour), O(B * prod(fanouts)) worst-case output space.
+    """
     target_arr = np.ascontiguousarray(target_edge_ids, dtype=np.int32)
     fanout_arr = np.ascontiguousarray(fanouts, dtype=np.int32)
-    cap_ts = int(max_allowed_ts) if max_allowed_ts is not None else int(1 << 60)
+    cap_ts = int(max_allowed_ts) if max_allowed_ts is not None else (1 << 60)
 
     lib = _get_sampler_lib()
     res_ptr = lib.sample_temporal_khop_cpp(

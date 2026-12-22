@@ -5,8 +5,8 @@ import pytest
 from aml_dual_path.eval.metrics import (
     compute_aml_metrics,
     compute_typology_recall,
-    find_threshold_at_fpr,
     find_best_f1_threshold,
+    find_threshold_at_fpr,
 )
 from aml_dual_path.models.m0_baseline import (
     M0_FEATURES,
@@ -18,11 +18,13 @@ from aml_dual_path.models.m0_baseline import (
 def test_metrics_and_typology_recall_reconcile():
     y_true = np.array([0] * 196 + [1, 1, 1, 1])
     # High scores for 3 positives and 1 negative
-    y_score = np.concatenate([
-        np.linspace(0.01, 0.20, 195),
-        np.array([0.85]),          # 1 false positive at high score
-        np.array([0.95, 0.90, 0.80, 0.10]),  # 3 caught, 1 missed at high threshold
-    ])
+    y_score = np.concatenate(
+        [
+            np.linspace(0.01, 0.20, 195),
+            np.array([0.85]),  # 1 false positive at high score
+            np.array([0.95, 0.90, 0.80, 0.10]),  # 3 caught, 1 missed at high threshold
+        ]
+    )
     buckets = np.array(["BENIGN"] * 196 + ["CYCLE", "FAN-OUT", "FAN-OUT", "UNASSIGNED"])
 
     thresh_1pct = find_threshold_at_fpr(y_true, y_score, target_fpr=0.01)
@@ -61,9 +63,15 @@ def test_m0_and_m0_no_format_feature_sets_and_pipeline():
 
     def make_split(n: int, start_epoch: int) -> pl.DataFrame:
         is_illicit = (rng.random(n) < 0.05).astype(np.int8)
-        payment_format = np.where(is_illicit == 1, "ACH", rng.choice(["Cheque", "Credit Card", "Cash"], size=n))
-        amount = np.where(is_illicit == 1, rng.uniform(5000, 20000, size=n), rng.uniform(10, 500, size=n))
-        buckets = np.where(is_illicit == 1, rng.choice(["CYCLE", "FAN-OUT", "UNASSIGNED"], size=n), "BENIGN")
+        payment_format = np.where(
+            is_illicit == 1, "ACH", rng.choice(["Cheque", "Credit Card", "Cash"], size=n)
+        )
+        amount = np.where(
+            is_illicit == 1, rng.uniform(5000, 20000, size=n), rng.uniform(10, 500, size=n)
+        )
+        buckets = np.where(
+            is_illicit == 1, rng.choice(["CYCLE", "FAN-OUT", "UNASSIGNED"], size=n), "BENIGN"
+        )
         return pl.DataFrame(
             {
                 "timestamp_epoch": np.arange(start_epoch, start_epoch + n * 60, 60, dtype=np.int64),
@@ -85,8 +93,12 @@ def test_m0_and_m0_no_format_feature_sets_and_pipeline():
     val_df = make_split(150, 1_662_100_000)
     test_df = make_split(150, 1_662_200_000)
 
-    res_m0 = train_and_evaluate_m0(train_df, val_df, test_df, include_payment_format=True, num_boost_round=20)
-    res_no_fmt = train_and_evaluate_m0(train_df, val_df, test_df, include_payment_format=False, num_boost_round=20)
+    res_m0 = train_and_evaluate_m0(
+        train_df, val_df, test_df, include_payment_format=True, num_boost_round=20
+    )
+    res_no_fmt = train_and_evaluate_m0(
+        train_df, val_df, test_df, include_payment_format=False, num_boost_round=20
+    )
 
     assert res_m0["model_name"] == "M0"
     assert res_no_fmt["model_name"] == "M0-NoFormat"
@@ -106,7 +118,9 @@ def test_m0_does_not_saturate_under_extreme_imbalance():
         payment_format = np.where(
             is_illicit == 1,
             rng.choice(["ACH", "Cheque"], p=[0.85, 0.15], size=n),
-            rng.choice(["ACH", "Cheque", "Credit Card", "Cash"], p=[0.12, 0.38, 0.30, 0.20], size=n),
+            rng.choice(
+                ["ACH", "Cheque", "Credit Card", "Cash"], p=[0.12, 0.38, 0.30, 0.20], size=n
+            ),
         )
         amount = np.where(
             is_illicit == 1,
@@ -135,8 +149,9 @@ def test_m0_does_not_saturate_under_extreme_imbalance():
     val_df = make_imbalanced_split(2000, 1_662_500_000)
     test_df = make_imbalanced_split(2000, 1_662_900_000)
 
-    res = train_and_evaluate_m0(train_df, val_df, test_df, include_payment_format=True, num_boost_round=50)
+    res = train_and_evaluate_m0(
+        train_df, val_df, test_df, include_payment_format=True, num_boost_round=50
+    )
     assert res["best_iteration"] >= 5
     assert res["val_metrics"]["f1_threshold"] < 0.99
     assert res["val_metrics"]["fpr_1pct_threshold"] < 0.99
-

@@ -11,7 +11,6 @@ import polars as pl
 
 from aml_dual_path.models.m4_escalation import evaluate_m4_escalation_frontier
 
-
 STRUCT_FEATURE_COLS = [
     "pair_tx_cnt_7d",
     "sender_out_uniq_dst_24h",
@@ -22,7 +21,9 @@ STRUCT_FEATURE_COLS = [
 ]
 
 
-def _load_split_struct_and_labels(split_parquet: Path, feat_parquet: Path) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
+def _load_split_struct_and_labels(
+    split_parquet: Path, feat_parquet: Path
+) -> tuple[np.ndarray, np.ndarray, dict[str, np.ndarray]]:
     df = pl.read_parquet(
         split_parquet,
         columns=["tx_id", "from_bank", "to_bank", "is_laundering", "pattern_bucket"],
@@ -75,7 +76,9 @@ def main() -> None:
 
     feat_parquet = split_dir / "features_1hop.parquet"
     y_val, _, struct_val = _load_split_struct_and_labels(split_dir / "val.parquet", feat_parquet)
-    y_test, test_buckets, struct_test = _load_split_struct_and_labels(split_dir / "test.parquet", feat_parquet)
+    y_test, test_buckets, struct_test = _load_split_struct_and_labels(
+        split_dir / "test.parquet", feat_parquet
+    )
 
     report = evaluate_m4_escalation_frontier(
         y_val=y_val,
@@ -104,8 +107,8 @@ def main() -> None:
         tm = p["test_metrics"]
         lp = p["latency_profile"]
         print(
-            f"{p['policy_name']:28s} | esc={p['actual_escalation_rate']*100:5.2f}% | "
-            f"cap={p['escalation_capture_overall']*100:5.1f}% | "
+            f"{p['policy_name']:28s} | esc={p['actual_escalation_rate'] * 100:5.2f}% | "
+            f"cap={p['escalation_capture_overall'] * 100:5.1f}% | "
             f"PR-AUC={tm['pr_auc']:.4f} | F1={tm['minority_f1']:.4f} | "
             f"Rec@1%FPR={tm['recall_at_1pct_fpr']:.4f} (ora {tm['oracle_test_recall_at_1pct_fpr']:.4f}) | "
             f"mean_ms={lp['effective_mean_compute_ms']:.3f}",

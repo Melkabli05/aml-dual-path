@@ -11,7 +11,9 @@ from aml_dual_path.models.m0_baseline import run_m0_from_parquet_dir
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 1 data audit, splits, and M0 baselines.")
+    parser = argparse.ArgumentParser(
+        description="Run Phase 1 data audit, splits, and M0 baselines."
+    )
     parser.add_argument(
         "--datasets",
         nargs="+",
@@ -58,12 +60,12 @@ def main() -> None:
                 f"[{ds}] Splits built in {audit['elapsed_seconds']}s | "
                 f"raw={audit['raw_rows']:,} -> sanitized={audit['sanitized_rows']:,} "
                 f"(dropped post-window={audit['dropped_post_window_rows']:,}, "
-                f"dropped illicit rate={audit['dropped_post_window_illicit_rate']*100:.2f}%)",
+                f"dropped illicit rate={audit['dropped_post_window_illicit_rate'] * 100:.2f}%)",
                 flush=True,
             )
             print(
                 f"[{ds}] Sanitized illicit={audit['sanitized_illicit']:,} "
-                f"({audit['sanitized_illicit_rate']*100:.4f}%) | "
+                f"({audit['sanitized_illicit_rate'] * 100:.4f}%) | "
                 f"accounts={audit['unique_accounts_sanitized']:,}",
                 flush=True,
             )

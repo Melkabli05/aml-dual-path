@@ -88,7 +88,9 @@ def test_temporal_sampler_enforces_delta_t_and_captures_delayed_cycle():
     # Ego-IDs: seed endpoints (nodes 0 and 1) must have ego_id == 1.0, neighbor node 2 must have 0.0
     ego_map = {
         int(nid): float(eid)
-        for nid, eid in zip(batch_1h.global_node_ids.tolist(), batch_1h.ego_ids.tolist())
+        for nid, eid in zip(
+            batch_1h.global_node_ids.tolist(), batch_1h.ego_ids.tolist(), strict=False
+        )
     }
     assert ego_map[0] == 1.0
     assert ego_map[1] == 1.0
@@ -118,8 +120,22 @@ def test_m2_vanilla_gin_and_m3_multignn_forward_and_port_distinguishability():
         labels=np.array([1, 1], dtype=np.int8),
     )
 
-    b_par = sample_temporal_khop_batch(g_parallel, np.array([1], dtype=np.int32), delta_t_seconds=0, fanouts=(5, 5), max_allowed_ts=200, include_reverse=True)
-    b_fan = sample_temporal_khop_batch(g_fanout, np.array([1], dtype=np.int32), delta_t_seconds=0, fanouts=(5, 5), max_allowed_ts=200, include_reverse=True)
+    b_par = sample_temporal_khop_batch(
+        g_parallel,
+        np.array([1], dtype=np.int32),
+        delta_t_seconds=0,
+        fanouts=(5, 5),
+        max_allowed_ts=200,
+        include_reverse=True,
+    )
+    b_fan = sample_temporal_khop_batch(
+        g_fanout,
+        np.array([1], dtype=np.int32),
+        delta_t_seconds=0,
+        fanouts=(5, 5),
+        max_allowed_ts=200,
+        include_reverse=True,
+    )
 
     torch.manual_seed(0)
     m2 = VanillaGIN(edge_in_dim=4, hidden_dim=16, num_layers=2)
@@ -152,18 +168,32 @@ def test_multigraph_memmap_roundtrip_and_sampling(tmp_path):
 
     assert g2.num_nodes == 4
     assert g2.num_edges == 3
-    b1 = sample_temporal_khop_batch(g, np.array([0], dtype=np.int32), delta_t_seconds=3600, fanouts=(5, 5), max_allowed_ts=5000, include_reverse=True)
-    b2 = sample_temporal_khop_batch(g2, np.array([0], dtype=np.int32), delta_t_seconds=3600, fanouts=(5, 5), max_allowed_ts=5000, include_reverse=True)
+    b1 = sample_temporal_khop_batch(
+        g,
+        np.array([0], dtype=np.int32),
+        delta_t_seconds=3600,
+        fanouts=(5, 5),
+        max_allowed_ts=5000,
+        include_reverse=True,
+    )
+    b2 = sample_temporal_khop_batch(
+        g2,
+        np.array([0], dtype=np.int32),
+        delta_t_seconds=3600,
+        fanouts=(5, 5),
+        max_allowed_ts=5000,
+        include_reverse=True,
+    )
     np.testing.assert_array_equal(b1.sampled_edge_ids, b2.sampled_edge_ids)
     np.testing.assert_array_equal(b1.edge_index, b2.edge_index)
 
 
 def test_build_multigraph_mmap_matches_in_memory(tmp_path):
-    from aml_dual_path.graph.multigraph import (
-        build_multigraph_from_parquet_dir,
+    from aml_dual_path.graph.mmap_store import (
         build_multigraph_mmap_from_parquet_dir,
         load_multigraph_mmap_with_meta,
     )
+    from aml_dual_path.graph.multigraph import build_multigraph_from_parquet_dir
 
     split_dir = tmp_path / "splits"
     split_dir.mkdir()
@@ -213,5 +243,3 @@ def test_build_multigraph_mmap_matches_in_memory(tmp_path):
     assert m_mm["train_max_ts"] == m_mem["train_max_ts"]
     assert m_mm["val_max_ts"] == m_mem["val_max_ts"]
     assert m_mm["test_max_ts"] == m_mem["test_max_ts"]
-
-

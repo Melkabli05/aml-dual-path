@@ -100,7 +100,12 @@ def _get_native_lib() -> ctypes.CDLL:
 
 
 def compute_causal_1hop_features(df: pl.DataFrame) -> pl.DataFrame:
-    """Compute strictly causal 1-hop streaming windowed features in O(N) amortized time."""
+    """Compute strictly causal 1-hop streaming windowed features.
+
+    Complexity: O(N) amortized time (each edge enters and leaves each sliding window once),
+    O(N + active window) space. Windows are arrival-ordered and left-closed, so no future
+    transaction can influence a row.
+    """
     if df.height == 0:
         schema = {"tx_id": pl.Int64, **{c: pl.Float32 for c in STREAMING_1HOP_FEATURE_COLS}}
         return pl.DataFrame(schema=schema)
@@ -135,17 +140,14 @@ def compute_causal_1hop_features(df: pl.DataFrame) -> pl.DataFrame:
     )
     num_nodes = all_nodes.height
 
-    indexed = (
-        with_keys.join(
-            all_nodes.rename({"_node_str": "_src_str", "node_id": "src_id"}),
-            on="_src_str",
-            how="left",
-        )
-        .join(
-            all_nodes.rename({"_node_str": "_dst_str", "node_id": "dst_id"}),
-            on="_dst_str",
-            how="left",
-        )
+    indexed = with_keys.join(
+        all_nodes.rename({"_node_str": "_src_str", "node_id": "src_id"}),
+        on="_src_str",
+        how="left",
+    ).join(
+        all_nodes.rename({"_node_str": "_dst_str", "node_id": "dst_id"}),
+        on="_dst_str",
+        how="left",
     )
 
     n = indexed.height
@@ -184,7 +186,7 @@ def compute_causal_1hop_features_to_parquet(
 ) -> Path:
     """Compute strictly causal 1-hop features for 32M+ rows with bounded RAM via memmap + chunked Parquet."""
     import gc
-    import tempfile
+
     import duckdb
     import pyarrow as pa
     import pyarrow.parquet as pq
@@ -244,8 +246,12 @@ def compute_causal_1hop_features_to_parquet(
     ts = np.ascontiguousarray(tbl["ts"].to_numpy(zero_copy_only=False), dtype=np.int64)
     src = np.ascontiguousarray(tbl["src_id"].to_numpy(zero_copy_only=False), dtype=np.int32)
     dst = np.ascontiguousarray(tbl["dst_id"].to_numpy(zero_copy_only=False), dtype=np.int32)
-    amt_recv = np.ascontiguousarray(tbl["amt_recv"].to_numpy(zero_copy_only=False), dtype=np.float64)
-    amt_paid = np.ascontiguousarray(tbl["amt_paid"].to_numpy(zero_copy_only=False), dtype=np.float64)
+    amt_recv = np.ascontiguousarray(
+        tbl["amt_recv"].to_numpy(zero_copy_only=False), dtype=np.float64
+    )
+    amt_paid = np.ascontiguousarray(
+        tbl["amt_paid"].to_numpy(zero_copy_only=False), dtype=np.float64
+    )
     del tbl
     gc.collect()
 
@@ -280,4 +286,3 @@ def compute_causal_1hop_features_to_parquet(
     gc.collect()
 
     return out_path
-

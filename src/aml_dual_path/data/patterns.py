@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import polars as pl
 
 CANONICAL_PATTERNS: tuple[str, ...] = (
@@ -17,7 +18,7 @@ CANONICAL_PATTERNS: tuple[str, ...] = (
 )
 UNASSIGNED_BUCKET = "UNASSIGNED"
 BENIGN_BUCKET = "BENIGN"
-NINE_LAUNDERING_BUCKETS: tuple[str, ...] = CANONICAL_PATTERNS + (UNASSIGNED_BUCKET,)
+NINE_LAUNDERING_BUCKETS: tuple[str, ...] = (*CANONICAL_PATTERNS, UNASSIGNED_BUCKET)
 
 PATTERN_SCHEMA = {
     "attempt_id": pl.Int32,
@@ -53,7 +54,7 @@ JOIN_KEYS: list[str] = [
 
 
 def _to_cents(val: str) -> int:
-    return int(round(float(val) * 100.0))
+    return round(float(val) * 100.0)
 
 
 def parse_patterns_file(path: str | Path) -> pl.DataFrame:
@@ -156,9 +157,8 @@ def attach_pattern_buckets(
         (pl.col("amount_paid") * 100.0).round(0).cast(pl.Int64).alias("amount_paid_cents"),
     )
 
-    dedup_patterns = (
-        patterns_df.select(JOIN_KEYS + ["pattern_type", "attempt_id"])
-        .unique(subset=JOIN_KEYS, keep="first")
+    dedup_patterns = patterns_df.select([*JOIN_KEYS, "pattern_type", "attempt_id"]).unique(
+        subset=JOIN_KEYS, keep="first"
     )
 
     joined = prepared.join(dedup_patterns, on=JOIN_KEYS, how="left")
@@ -192,12 +192,8 @@ def reconcile_pattern_counts(df: pl.DataFrame) -> dict[str, int]:
     if illicit_benign > 0:
         raise ValueError(f"Found {illicit_benign} illicit rows labeled BENIGN")
 
-    grouped = (
-        illicit_df.group_by("pattern_bucket")
-        .len()
-        .to_dict(as_series=False)
-    )
-    raw_counts = dict(zip(grouped["pattern_bucket"], grouped["len"]))
+    grouped = illicit_df.group_by("pattern_bucket").len().to_dict(as_series=False)
+    raw_counts = dict(zip(grouped["pattern_bucket"], grouped["len"], strict=False))
 
     unknown_buckets = set(raw_counts.keys()) - set(NINE_LAUNDERING_BUCKETS)
     if unknown_buckets:

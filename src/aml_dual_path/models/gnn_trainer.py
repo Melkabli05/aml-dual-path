@@ -21,6 +21,7 @@ from aml_dual_path.eval.metrics import (
 from aml_dual_path.graph.multigraph import TemporalMultigraph
 from aml_dual_path.graph.sampler import sample_temporal_khop_batch
 from aml_dual_path.models.gnn_models import DirectedMultiGNN, VanillaGIN
+from aml_dual_path.utils.seeding import seed_everything
 
 
 def _delta_t_label(delta_t_seconds: int) -> str:
@@ -112,9 +113,7 @@ def train_and_evaluate_gnn(
     if model_type not in ("M2", "M3"):
         raise ValueError(f"Unsupported model_type '{model_type}', expected 'M2' or 'M3'")
 
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    rng = np.random.default_rng(seed)
+    rng = seed_everything(seed)
 
     t_start = time.perf_counter()
     include_reverse = model_type == "M3"
@@ -183,9 +182,7 @@ def train_and_evaluate_gnn(
         epoch_eids = np.sort(np.concatenate([train_pos, sampled_neg])).astype(np.int32)
 
         # Chunk chronologically so edges within each batch have tight timestamps, then shuffle batch order
-        batches = [
-            epoch_eids[i : i + batch_size] for i in range(0, len(epoch_eids), batch_size)
-        ]
+        batches = [epoch_eids[i : i + batch_size] for i in range(0, len(epoch_eids), batch_size)]
         batch_order = rng.permutation(len(batches))
 
         total_loss = 0.0
@@ -202,7 +199,9 @@ def train_and_evaluate_gnn(
             if epoch == 1 and step_idx < 3:
                 max_t = int(graph.ts[b_eids].max())
                 sampled_ts = graph.ts[sub.sampled_edge_ids].tolist()
-                validate_temporal_neighbor_cutoff([max_t], [sampled_ts], delta_t_seconds=delta_t_seconds)
+                validate_temporal_neighbor_cutoff(
+                    [max_t], [sampled_ts], delta_t_seconds=delta_t_seconds
+                )
                 if int(graph.ts[sub.sampled_edge_ids].max()) > train_max_ts:
                     raise ValueError("Train batch leaked into validation timestamps!")
                 verified_batches += 1
@@ -236,8 +235,16 @@ def train_and_evaluate_gnn(
         verified_batches += v_chk
         from sklearn.metrics import average_precision_score
 
-        val_mon_ap = float(average_precision_score(y_val_mon, mon_scores)) if np.any(y_val_mon == 1) else 0.0
-        epoch_history.append({"epoch": epoch, "train_loss": round(avg_loss, 5), "val_monitor_pr_auc": round(val_mon_ap, 5)})
+        val_mon_ap = (
+            float(average_precision_score(y_val_mon, mon_scores)) if np.any(y_val_mon == 1) else 0.0
+        )
+        epoch_history.append(
+            {
+                "epoch": epoch,
+                "train_loss": round(avg_loss, 5),
+                "val_monitor_pr_auc": round(val_mon_ap, 5),
+            }
+        )
         if val_mon_ap > best_val_ap:
             best_val_ap = val_mon_ap
             best_epoch = epoch
@@ -265,7 +272,9 @@ def train_and_evaluate_gnn(
     f1_thresh = find_best_f1_threshold(y_val, val_scores)
     fpr_1pct_thresh = find_threshold_at_fpr(y_val, val_scores, target_fpr=0.01)
     fpr_05pct_thresh = find_threshold_at_fpr(y_val, val_scores, target_fpr=0.005)
-    val_metrics = compute_aml_metrics(y_val, val_scores, f1_thresh, fpr_1pct_thresh, fpr_05pct_thresh)
+    val_metrics = compute_aml_metrics(
+        y_val, val_scores, f1_thresh, fpr_1pct_thresh, fpr_05pct_thresh
+    )
     if save_val_scores_path is not None:
         Path(save_val_scores_path).parent.mkdir(parents=True, exist_ok=True)
         np.save(save_val_scores_path, val_scores.astype(np.float64))
@@ -330,7 +339,9 @@ def train_and_evaluate_gnn(
             latencies_ms.append((time.perf_counter() - t0) * 1000.0)
     lat_arr = np.asarray(latencies_ms, dtype=np.float64)
 
-    test_metrics = compute_aml_metrics(y_test, test_scores, f1_thresh, fpr_1pct_thresh, fpr_05pct_thresh)
+    test_metrics = compute_aml_metrics(
+        y_test, test_scores, f1_thresh, fpr_1pct_thresh, fpr_05pct_thresh
+    )
     typology_at_f1 = compute_typology_recall(y_test, test_scores, test_buckets, f1_thresh)
     typology_at_1pct = compute_typology_recall(y_test, test_scores, test_buckets, fpr_1pct_thresh)
     peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0

@@ -45,7 +45,10 @@ def main() -> None:
         ("M3 (Multi-GNN, Δt=0)", ensure_provenance(p2 / "m3_dt0_results.json", hw)),
         ("M3 (Multi-GNN, Δt=1h)", ensure_provenance(p2 / "m3_dt1h_results.json", hw)),
         ("M3 (Multi-GNN, Δt=24h)", ensure_provenance(p2 / "m3_dt24h_results.json", hw)),
-        ("M3-NoFormat (Multi-GNN, Δt=1h)", ensure_provenance(p2 / "m3_no_format_dt1h_results.json", hw)),
+        (
+            "M3-NoFormat (Multi-GNN, Δt=1h)",
+            ensure_provenance(p2 / "m3_no_format_dt1h_results.json", hw),
+        ),
     ]
 
     # Write consolidated machine-readable Gate 2 summary JSON
@@ -77,17 +80,29 @@ def main() -> None:
     lines: list[str] = []
     lines.append("# Phase 2 — Gate 2 Baselines, Multi-GNN Core & Typology Diagnostics (`HI-Small`)")
     lines.append("")
-    lines.append("**Project:** Latency-Aware Anti-Money Laundering on Financial Transaction Streams  ")
-    lines.append("**Dataset:** `HI-Small` (Leakage-sanitized `5,077,237` edges; strict chronological 60/20/20 splits; **100% full `1,015,447` val calibration & `1,015,448` test evaluation** — zero test subsampling)  ")
-    lines.append(f"**Hardware:** `{hw['cpu_model']}` ({hw['cpu_count_logical']} vCPUs, `{hw['ram_total_gb']} GB` RAM, `{hw['gpu']}`), Python `{hw['python']}`, PyTorch `{hw['torch']}`, LightGBM `{hw['lightgbm']}`  ")
-    lines.append("**Gate 2 Criteria:** Quantified `M3` gain over `M1`/`M2` on multi-hop topologies under delayed windows, verified causal `Δt ∈ {0, 1h, 24h}` tradeoff, `Payment Format = ACH` shortcut audit across `M0`, `M1`, and `M3`, and full seed/hardware/runtime logging.")
+    lines.append(
+        "**Project:** Latency-Aware Anti-Money Laundering on Financial Transaction Streams  "
+    )
+    lines.append(
+        "**Dataset:** `HI-Small` (Leakage-sanitized `5,077,237` edges; strict chronological 60/20/20 splits; **100% full `1,015,447` val calibration & `1,015,448` test evaluation** — zero test subsampling)  "
+    )
+    lines.append(
+        f"**Hardware:** `{hw['cpu_model']}` ({hw['cpu_count_logical']} vCPUs, `{hw['ram_total_gb']} GB` RAM, `{hw['gpu']}`), Python `{hw['python']}`, PyTorch `{hw['torch']}`, LightGBM `{hw['lightgbm']}`  "
+    )
+    lines.append(
+        "**Gate 2 Criteria:** Quantified `M3` gain over `M1`/`M2` on multi-hop topologies under delayed windows, verified causal `Δt ∈ {0, 1h, 24h}` tradeoff, `Payment Format = ACH` shortcut audit across `M0`, `M1`, and `M3`, and full seed/hardware/runtime logging."
+    )
     lines.append("")
     lines.append("---")
     lines.append("")
     lines.append("## 1. Full Phase 2 Ablation Matrix on `HI-Small` (Chronological Test Split)")
     lines.append("")
-    lines.append("| Model | Format | Delay Δt | Seed | Test PR-AUC | Minority F1 | Precision @ F1 | Recall @ F1 | Rec@1%FPR (Calib / Oracle) | Rec@0.5%FPR (Calib / Oracle) | Single-Tx p95 (ms) | Train / Total (s) |")
-    lines.append("| --- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    lines.append(
+        "| Model | Format | Delay Δt | Seed | Test PR-AUC | Minority F1 | Precision @ F1 | Recall @ F1 | Rec@1%FPR (Calib / Oracle) | Rec@0.5%FPR (Calib / Oracle) | Single-Tx p95 (ms) | Train / Total (s) |"
+    )
+    lines.append(
+        "| --- | :---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    )
     for label, d in models:
         tm = d["test_metrics"]
         fmt = "Yes" if d.get("include_payment_format", True) else "No"
@@ -117,9 +132,13 @@ def main() -> None:
 
     lines.append("## 2. 9-Bucket Typology Recall Comparison (Test Split — Best-F1 Operating Point)")
     lines.append("")
-    lines.append("Reconciles 100% with overall test illicit counts (`1,143` illicit edges across `1,015,448` test transactions).")
+    lines.append(
+        "Reconciles 100% with overall test illicit counts (`1,143` illicit edges across `1,015,448` test transactions)."
+    )
     lines.append("")
-    lines.append("| Pattern Bucket | Test Illicit | `M0` | `M1` (1-Hop LGB) | `M2` (Vanilla GIN) | `M3` (`Δt=0`) | `M3` (`Δt=1h`) | `M3` (`Δt=24h`) | **Δ `M3(1h)` vs `M1`** |")
+    lines.append(
+        "| Pattern Bucket | Test Illicit | `M0` | `M1` (1-Hop LGB) | `M2` (Vanilla GIN) | `M3` (`Δt=0`) | `M3` (`Δt=1h`) | `M3` (`Δt=24h`) | **Δ `M3(1h)` vs `M1`** |"
+    )
     lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
     for b in NINE_LAUNDERING_BUCKETS:
         tot = m1["test_typology_recall_at_f1"][b]["total"]
@@ -139,7 +158,9 @@ def main() -> None:
 
     lines.append("### 2.1 9-Bucket Typology Recall at Calibrated 1% FPR")
     lines.append("")
-    lines.append("| Pattern Bucket | Test Illicit | `M1` @ 1% FPR | `M2` @ 1% FPR | `M3 (Δt=0)` @ 1% FPR | `M3 (Δt=1h)` @ 1% FPR | `M3 (Δt=24h)` @ 1% FPR |")
+    lines.append(
+        "| Pattern Bucket | Test Illicit | `M1` @ 1% FPR | `M2` @ 1% FPR | `M3 (Δt=0)` @ 1% FPR | `M3 (Δt=1h)` @ 1% FPR | `M3 (Δt=24h)` @ 1% FPR |"
+    )
     lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
     for b in NINE_LAUNDERING_BUCKETS:
         tot = m1["test_typology_recall_at_1pct_fpr"][b]["total"]
@@ -155,19 +176,35 @@ def main() -> None:
 
     lines.append("## 3. Key Scientific Takeaways for Gate 2 Sign-Off")
     lines.append("")
-    m0_drop = 100.0 * (m0_nf["test_metrics"]["pr_auc"] - m0["test_metrics"]["pr_auc"]) / m0["test_metrics"]["pr_auc"]
-    m1_drop = 100.0 * (m1_nf["test_metrics"]["pr_auc"] - m1["test_metrics"]["pr_auc"]) / m1["test_metrics"]["pr_auc"]
-    m3_drop = 100.0 * (m3_nf["test_metrics"]["pr_auc"] - m3_1h["test_metrics"]["pr_auc"]) / m3_1h["test_metrics"]["pr_auc"]
-    dt_lift = 100.0 * (m3_1h["test_metrics"]["pr_auc"] - m3_0["test_metrics"]["pr_auc"]) / m3_0["test_metrics"]["pr_auc"]
+    m0_drop = (
+        100.0
+        * (m0_nf["test_metrics"]["pr_auc"] - m0["test_metrics"]["pr_auc"])
+        / m0["test_metrics"]["pr_auc"]
+    )
+    m1_drop = (
+        100.0
+        * (m1_nf["test_metrics"]["pr_auc"] - m1["test_metrics"]["pr_auc"])
+        / m1["test_metrics"]["pr_auc"]
+    )
+    m3_drop = (
+        100.0
+        * (m3_nf["test_metrics"]["pr_auc"] - m3_1h["test_metrics"]["pr_auc"])
+        / m3_1h["test_metrics"]["pr_auc"]
+    )
+    dt_lift = (
+        100.0
+        * (m3_1h["test_metrics"]["pr_auc"] - m3_0["test_metrics"]["pr_auc"])
+        / m3_0["test_metrics"]["pr_auc"]
+    )
 
     lines.append(
-        f"1. **Standard MPNN Blindness Confirmed (`M2` vs `M1` & `M3`):** Vanilla directed PyG GIN (`M2`, PR-AUC `{m2['test_metrics']['pr_auc']:.4f}`, F1 `{m2['test_metrics']['minority_f1']:.4f}`) underperforms both our 1-hop streaming LightGBM (`M1`, PR-AUC `{m1['test_metrics']['pr_auc']:.4f}`) and Directed-Multigraph `M3` (`Δt=1h`, PR-AUC `{m3_1h['test_metrics']['pr_auc']:.4f}`, F1 `{m3_1h['test_metrics']['minority_f1']:.4f}` — **+{100*(m3_1h['test_metrics']['pr_auc']/m2['test_metrics']['pr_auc']-1):.1f}% PR-AUC** over `M2`)."
+        f"1. **Standard MPNN Blindness Confirmed (`M2` vs `M1` & `M3`):** Vanilla directed PyG GIN (`M2`, PR-AUC `{m2['test_metrics']['pr_auc']:.4f}`, F1 `{m2['test_metrics']['minority_f1']:.4f}`) underperforms both our 1-hop streaming LightGBM (`M1`, PR-AUC `{m1['test_metrics']['pr_auc']:.4f}`) and Directed-Multigraph `M3` (`Δt=1h`, PR-AUC `{m3_1h['test_metrics']['pr_auc']:.4f}`, F1 `{m3_1h['test_metrics']['minority_f1']:.4f}` — **+{100 * (m3_1h['test_metrics']['pr_auc'] / m2['test_metrics']['pr_auc'] - 1):.1f}% PR-AUC** over `M2`)."
     )
     lines.append(
-        f"2. **Strong Complementary Specialization (`M1` vs `M3`) Justifying Dual-Path `M4`:** `M1` achieves high precision (`{m1['test_metrics']['precision_at_f1_thresh']*100:.1f}%`) and strong PR-AUC (`{m1['test_metrics']['pr_auc']:.4f}`) in **`{m1['systems']['single_event_latency_ms']['p95']:.3f} ms` p95** by exploiting exact 1-hop rolling amounts/velocities (`FAN-IN`, `SCATTER-GATHER`, `GATHER-SCATTER`), whereas `M3 (Δt=1h)` delivers dramatic multi-hop recall gains at best-F1 (`RANDOM` **+{(m3_1h['test_typology_recall_at_f1']['RANDOM']['recall']-m1['test_typology_recall_at_f1']['RANDOM']['recall'])*100:.1f} pp**, `FAN-OUT` **+{(m3_1h['test_typology_recall_at_f1']['FAN-OUT']['recall']-m1['test_typology_recall_at_f1']['FAN-OUT']['recall'])*100:.1f} pp**, `STACK` **+{(m3_1h['test_typology_recall_at_f1']['STACK']['recall']-m1['test_typology_recall_at_f1']['STACK']['recall'])*100:.1f} pp**, `BIPARTITE` **+{(m3_1h['test_typology_recall_at_f1']['BIPARTITE']['recall']-m1['test_typology_recall_at_f1']['BIPARTITE']['recall'])*100:.1f} pp**, `CYCLE` **+{(m3_1h['test_typology_recall_at_f1']['CYCLE']['recall']-m1['test_typology_recall_at_f1']['CYCLE']['recall'])*100:.1f} pp**) and higher oracle Recall@1%FPR (`{m3_1h['test_metrics']['oracle_test_recall_at_1pct_fpr']*100:.1f}%` vs `{m1['test_metrics']['oracle_test_recall_at_1pct_fpr']*100:.1f}%`) at **`{m3_1h['systems']['single_event_latency_ms']['p95']:.2f} ms` p95** (~25× slower per event)."
+        f"2. **Strong Complementary Specialization (`M1` vs `M3`) Justifying Dual-Path `M4`:** `M1` achieves high precision (`{m1['test_metrics']['precision_at_f1_thresh'] * 100:.1f}%`) and strong PR-AUC (`{m1['test_metrics']['pr_auc']:.4f}`) in **`{m1['systems']['single_event_latency_ms']['p95']:.3f} ms` p95** by exploiting exact 1-hop rolling amounts/velocities (`FAN-IN`, `SCATTER-GATHER`, `GATHER-SCATTER`), whereas `M3 (Δt=1h)` delivers dramatic multi-hop recall gains at best-F1 (`RANDOM` **+{(m3_1h['test_typology_recall_at_f1']['RANDOM']['recall'] - m1['test_typology_recall_at_f1']['RANDOM']['recall']) * 100:.1f} pp**, `FAN-OUT` **+{(m3_1h['test_typology_recall_at_f1']['FAN-OUT']['recall'] - m1['test_typology_recall_at_f1']['FAN-OUT']['recall']) * 100:.1f} pp**, `STACK` **+{(m3_1h['test_typology_recall_at_f1']['STACK']['recall'] - m1['test_typology_recall_at_f1']['STACK']['recall']) * 100:.1f} pp**, `BIPARTITE` **+{(m3_1h['test_typology_recall_at_f1']['BIPARTITE']['recall'] - m1['test_typology_recall_at_f1']['BIPARTITE']['recall']) * 100:.1f} pp**, `CYCLE` **+{(m3_1h['test_typology_recall_at_f1']['CYCLE']['recall'] - m1['test_typology_recall_at_f1']['CYCLE']['recall']) * 100:.1f} pp**) and higher oracle Recall@1%FPR (`{m3_1h['test_metrics']['oracle_test_recall_at_1pct_fpr'] * 100:.1f}%` vs `{m1['test_metrics']['oracle_test_recall_at_1pct_fpr'] * 100:.1f}%`) at **`{m3_1h['systems']['single_event_latency_ms']['p95']:.2f} ms` p95** (~25× slower per event)."
     )
     lines.append(
-        f"3. **Non-Monotonic Observation-Delay Frontier (`Δt ∈ {{0, 1h, 24h}}`):** Moving from strictly causal `Δt = 0` (`PR-AUC {m3_0['test_metrics']['pr_auc']:.4f}`) to `Δt = 1h` (`PR-AUC {m3_1h['test_metrics']['pr_auc']:.4f}`) yields a **+{dt_lift:.1f}% PR-AUC lift** and +{(m3_1h['test_metrics']['minority_f1']-m3_0['test_metrics']['minority_f1'])*100:.1f} pp F1 as short-horizon ring legs arrive. Extending to `Δt = 24h` (`PR-AUC {m3_24h['test_metrics']['pr_auc']:.4f}`) degrades under bounded recency fanouts `(10, 5)` because 24h benign traffic displaces older ring edges."
+        f"3. **Non-Monotonic Observation-Delay Frontier (`Δt ∈ {{0, 1h, 24h}}`):** Moving from strictly causal `Δt = 0` (`PR-AUC {m3_0['test_metrics']['pr_auc']:.4f}`) to `Δt = 1h` (`PR-AUC {m3_1h['test_metrics']['pr_auc']:.4f}`) yields a **+{dt_lift:.1f}% PR-AUC lift** and +{(m3_1h['test_metrics']['minority_f1'] - m3_0['test_metrics']['minority_f1']) * 100:.1f} pp F1 as short-horizon ring legs arrive. Extending to `Δt = 24h` (`PR-AUC {m3_24h['test_metrics']['pr_auc']:.4f}`) degrades under bounded recency fanouts `(10, 5)` because 24h benign traffic displaces older ring edges."
     )
     lines.append(
         f"4. **`Payment Format = ACH` Shortcut Audit Across All Families:** Removing `payment_format` drops PR-AUC by **{m0_drop:.1f}%** on `M0` (`{m0['test_metrics']['pr_auc']:.4f}` → `{m0_nf['test_metrics']['pr_auc']:.4f}`), **{m1_drop:.1f}%** on `M1` (`{m1['test_metrics']['pr_auc']:.4f}` → `{m1_nf['test_metrics']['pr_auc']:.4f}`), and **{m3_drop:.1f}%** on `M3 (Δt=1h)` (`{m3_1h['test_metrics']['pr_auc']:.4f}` → `{m3_nf['test_metrics']['pr_auc']:.4f}`), proving that both streaming 1-hop dynamics and directed-multigraph topology learn genuine non-shortcut AML signal."
@@ -176,16 +213,26 @@ def main() -> None:
     lines.append("## 4. Phase 3 Plan & Compute Requirements")
     lines.append("")
     lines.append("- **Phase 3 Scope (Weeks 9–12):**")
-    lines.append("  1. **M4 Dual-Path Escalation Frontier (`HI-Small` → `HI-Medium` / `LI-Medium`):** Benchmark top-K `M1` score cascading (`K ∈ {1%, 5%, 10%, 20%}`) vs. structural/micro-batch triggers (new cross-bank counterparties, sudden degree bursts, periodic active-subgraph sweeps) to lock PR-AUC vs. p95 Latency and Recall vs. Delay Pareto curves.")
-    lines.append("  2. **32M-Edge Scaling (`HI-Medium` 31.89M, `LI-Medium` 31.25M):** Run `M1` / `M1-NoFormat` using the `O(N)` C++17 streaming engine (~30s feature build + ~8–10 min LightGBM per model on CPU), then train/evaluate `M2` and `M3` (`Δt ∈ {0, 1h, 24h}`) with memory-mapped CSR storage and MLflow tracking.")
+    lines.append(
+        "  1. **M4 Dual-Path Escalation Frontier (`HI-Small` → `HI-Medium` / `LI-Medium`):** Benchmark top-K `M1` score cascading (`K ∈ {1%, 5%, 10%, 20%}`) vs. structural/micro-batch triggers (new cross-bank counterparties, sudden degree bursts, periodic active-subgraph sweeps) to lock PR-AUC vs. p95 Latency and Recall vs. Delay Pareto curves."
+    )
+    lines.append(
+        "  2. **32M-Edge Scaling (`HI-Medium` 31.89M, `LI-Medium` 31.25M):** Run `M1` / `M1-NoFormat` using the `O(N)` C++17 streaming engine (~30s feature build + ~8–10 min LightGBM per model on CPU), then train/evaluate `M2` and `M3` (`Δt ∈ {0, 1h, 24h}`) with memory-mapped CSR storage and MLflow tracking."
+    )
     lines.append("- **Compute Requirement Flag (No Paid Resources Provisioned):**")
-    lines.append("  - **Can run on current CPU VM (4 vCPUs, 15.6 GB RAM):** `M4` Escalation Frontier on `HI-Small` (minutes) and `M1`/`M1-NoFormat` on 32M-edge `HI-Medium` & `LI-Medium` (~30–40 min total, using memory-mapped / out-of-core Parquet slicing).")
-    lines.append("  - **Needs GPU + ≥32 GB System RAM for `M2`/`M3` at 32M edges:** On `HI-Small` (5.08M edges), one `M3` run took `~5.0 GB` peak RAM and `~7–8 min` on 4 CPU cores. At 6.3× scale (`HI-Medium` 31.89M edges, `2.08M` nodes, `47`-dim float32 edge features ≈ `6.0 GB` edge tensor alone + CSR arrays ≈ `3.5 GB`), full `M2`/`M3` training + 6.4M-edge val/test scoring will exceed 15.6 GB RAM without memory-mapped CSR (`np.memmap`) and would take ~45–60 min/run on 4 CPUs. **Estimated requirement for Phase 3 GNN runs:** 1× **16–24 GB VRAM GPU** (e.g., L4 / T4 / A10G / RTX 4090) + **32 GB host RAM** + **40 GB disk** (~1–2 GPU-hours total across `HI-Medium` and `LI-Medium`).")
+    lines.append(
+        "  - **Can run on current CPU VM (4 vCPUs, 15.6 GB RAM):** `M4` Escalation Frontier on `HI-Small` (minutes) and `M1`/`M1-NoFormat` on 32M-edge `HI-Medium` & `LI-Medium` (~30–40 min total, using memory-mapped / out-of-core Parquet slicing)."
+    )
+    lines.append(
+        "  - **Needs GPU + ≥32 GB System RAM for `M2`/`M3` at 32M edges:** On `HI-Small` (5.08M edges), one `M3` run took `~5.0 GB` peak RAM and `~7–8 min` on 4 CPU cores. At 6.3× scale (`HI-Medium` 31.89M edges, `2.08M` nodes, `47`-dim float32 edge features ≈ `6.0 GB` edge tensor alone + CSR arrays ≈ `3.5 GB`), full `M2`/`M3` training + 6.4M-edge val/test scoring will exceed 15.6 GB RAM without memory-mapped CSR (`np.memmap`) and would take ~45–60 min/run on 4 CPUs. **Estimated requirement for Phase 3 GNN runs:** 1× **16–24 GB VRAM GPU** (e.g., L4 / T4 / A10G / RTX 4090) + **32 GB host RAM** + **40 GB disk** (~1–2 GPU-hours total across `HI-Medium` and `LI-Medium`)."
+    )
     lines.append("")
 
     out_path = Path("docs/gate2_signoff.md")
     out_path.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Wrote {out_path} ({out_path.stat().st_size:,} bytes) and {summary_json_path} ({summary_json_path.stat().st_size:,} bytes)")
+    print(
+        f"Wrote {out_path} ({out_path.stat().st_size:,} bytes) and {summary_json_path} ({summary_json_path.stat().st_size:,} bytes)"
+    )
 
 
 if __name__ == "__main__":

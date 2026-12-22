@@ -41,7 +41,11 @@ class VanillaGIN(nn.Module):
         self.convs = nn.ModuleList()
         self.norms = nn.ModuleList()
         for _ in range(num_layers):
-            self.convs.append(GINEConv(_make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim))
+            self.convs.append(
+                GINEConv(
+                    _make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim
+                )
+            )
             self.norms.append(nn.LayerNorm(hidden_dim))
 
         self.dropout = nn.Dropout(dropout)
@@ -61,7 +65,7 @@ class VanillaGIN(nn.Module):
         e_emb = self.edge_enc(batch["edge_attr"])
         edge_index = batch["edge_index"]
 
-        for conv, norm in zip(self.convs, self.norms):
+        for conv, norm in zip(self.convs, self.norms, strict=False):
             h_new = conv(h, edge_index, e_emb)
             h = norm(h + self.dropout(torch.relu(h_new)))
 
@@ -136,10 +140,14 @@ class DirectedMultiGNN(nn.Module):
         self.norms = nn.ModuleList()
         for _ in range(num_layers):
             self.fwd_convs.append(
-                GINEConv(_make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim)
+                GINEConv(
+                    _make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim
+                )
             )
             self.rev_convs.append(
-                GINEConv(_make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim)
+                GINEConv(
+                    _make_mlp(hidden_dim, hidden_dim, hidden_dim, dropout), edge_dim=hidden_dim
+                )
             )
             self.fusions.append(nn.Linear(hidden_dim * 3, hidden_dim))
             self.norms.append(nn.LayerNorm(hidden_dim))
@@ -175,7 +183,7 @@ class DirectedMultiGNN(nn.Module):
         rev_edge_index = torch.stack([edge_index[1], edge_index[0]], dim=0)
 
         for fwd_conv, rev_conv, fusion, norm in zip(
-            self.fwd_convs, self.rev_convs, self.fusions, self.norms
+            self.fwd_convs, self.rev_convs, self.fusions, self.norms, strict=False
         ):
             h_fwd = fwd_conv(h, edge_index, e_emb)
             h_rev = rev_conv(h, rev_edge_index, e_emb)

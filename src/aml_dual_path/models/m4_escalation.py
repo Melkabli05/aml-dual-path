@@ -230,7 +230,7 @@ def evaluate_m4_escalation_frontier(
 
     # Budgeted policies across K ∈ {1%, 5%, 10%, 20%}
     for k in k_budgets:
-        pct_tag = f"{int(round(k * 100))}pct"
+        pct_tag = f"{round(k * 100)}pct"
 
         # A. Top-K Score Cascading (thresholds strictly calibrated on validation!)
         tau_m1 = float(np.quantile(m1_val, 1.0 - k))

@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from aml_dual_path.graph.multigraph import (
+from aml_dual_path.graph.mmap_store import (
     build_multigraph_mmap_from_parquet_dir,
     load_multigraph_mmap_with_meta,
 )
@@ -33,7 +33,9 @@ def _dt_tag(delta_t_seconds: int) -> str:
     return f"{delta_t_seconds}s"
 
 
-def _maybe_log_mlflow(tracking_uri: str | None, experiment: str, run_name: str, report: dict) -> None:
+def _maybe_log_mlflow(
+    tracking_uri: str | None, experiment: str, run_name: str, report: dict
+) -> None:
     if not tracking_uri:
         return
     try:
@@ -67,25 +69,47 @@ def _maybe_log_mlflow(tracking_uri: str | None, experiment: str, run_name: str, 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run 32M-edge Phase 3 M2/M3 GNNs and M4 frontiers on GPU.")
-    parser.add_argument("--datasets", nargs="+", default=["HI-Medium", "LI-Medium"], choices=["HI-Small", "HI-Medium", "LI-Medium"])
+    parser = argparse.ArgumentParser(
+        description="Run 32M-edge Phase 3 M2/M3 GNNs and M4 frontiers on GPU."
+    )
+    parser.add_argument(
+        "--datasets",
+        nargs="+",
+        default=["HI-Medium", "LI-Medium"],
+        choices=["HI-Small", "HI-Medium", "LI-Medium"],
+    )
     parser.add_argument("--models", nargs="+", default=["M2", "M3"], choices=["M2", "M3"])
     parser.add_argument("--delta-ts", type=int, nargs="+", default=[0, 3600, 86400])
-    parser.add_argument("--include-no-format", action="store_true", help="Also run M3-NoFormat at Δt=1h.")
+    parser.add_argument(
+        "--include-no-format", action="store_true", help="Also run M3-NoFormat at Δt=1h."
+    )
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--hidden-dim", type=int, default=64)
     parser.add_argument("--batch-size", type=int, default=2048)
     parser.add_argument("--eval-batch-size", type=int, default=16384)
     parser.add_argument("--fanouts", type=int, nargs="+", default=[10, 5])
     parser.add_argument("--neg-ratio", type=int, default=20)
-    parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu", choices=["cpu", "cuda"])
+    parser.add_argument(
+        "--device", default="cuda" if torch.cuda.is_available() else "cpu", choices=["cpu", "cuda"]
+    )
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--reports-dir", type=Path, default=Path("reports/phase3"))
-    parser.add_argument("--mlflow-tracking-uri", default=None, help="Optional MLflow tracking URI (e.g. file:./mlruns).")
-    parser.add_argument("--skip-existing", action="store_true", help="Skip configurations whose JSON report already exists.")
+    parser.add_argument(
+        "--mlflow-tracking-uri",
+        default=None,
+        help="Optional MLflow tracking URI (e.g. file:./mlruns).",
+    )
+    parser.add_argument(
+        "--skip-existing",
+        action="store_true",
+        help="Skip configurations whose JSON report already exists.",
+    )
     args = parser.parse_args()
 
-    print(f"[Phase 3 GPU Runner] device={args.device} | cuda_available={torch.cuda.is_available()}", flush=True)
+    print(
+        f"[Phase 3 GPU Runner] device={args.device} | cuda_available={torch.cuda.is_available()}",
+        flush=True,
+    )
 
     for dataset in args.datasets:
         split_dir = args.processed_dir / dataset
@@ -95,10 +119,12 @@ def main() -> None:
         # Build / load memory-mapped CSR graph (with payment_format)
         mmap_dir = split_dir / "multigraph_mmap"
         t0 = time.perf_counter()
-        build_multigraph_mmap_from_parquet_dir(split_dir, mmap_dir, include_payment_format=True, overwrite=False)
+        build_multigraph_mmap_from_parquet_dir(
+            split_dir, mmap_dir, include_payment_format=True, overwrite=False
+        )
         graph, meta = load_multigraph_mmap_with_meta(mmap_dir)
         print(
-            f"[{dataset}] Loaded mmap TemporalMultigraph in {time.perf_counter()-t0:.2f}s | "
+            f"[{dataset}] Loaded mmap TemporalMultigraph in {time.perf_counter() - t0:.2f}s | "
             f"nodes={graph.num_nodes:,}, edges={graph.num_edges:,}, edge_dim={graph.edge_feat_dim}",
             flush=True,
         )
@@ -127,7 +153,9 @@ def main() -> None:
                 g_use, m_use = graph, meta
             else:
                 nf_mmap = split_dir / "multigraph_mmap_no_format"
-                build_multigraph_mmap_from_parquet_dir(split_dir, nf_mmap, include_payment_format=False, overwrite=False)
+                build_multigraph_mmap_from_parquet_dir(
+                    split_dir, nf_mmap, include_payment_format=False, overwrite=False
+                )
                 g_use, m_use = load_multigraph_mmap_with_meta(nf_mmap)
 
             res = train_and_evaluate_gnn(
@@ -171,8 +199,12 @@ def main() -> None:
                     m1_rep_path = Path("reports/phase2") / dataset / "m1_results.json"
                 m1_rep = json.loads(m1_rep_path.read_text(encoding="utf-8"))
                 feat_parquet = split_dir / "features_1hop.parquet"
-                y_val, _, struct_val = _load_split_struct_and_labels(split_dir / "val.parquet", feat_parquet)
-                y_test, test_buckets, struct_test = _load_split_struct_and_labels(split_dir / "test.parquet", feat_parquet)
+                y_val, _, struct_val = _load_split_struct_and_labels(
+                    split_dir / "val.parquet", feat_parquet
+                )
+                y_test, test_buckets, struct_test = _load_split_struct_and_labels(
+                    split_dir / "test.parquet", feat_parquet
+                )
                 m4_rep = evaluate_m4_escalation_frontier(
                     y_val=y_val,
                     m1_val=m1_val,

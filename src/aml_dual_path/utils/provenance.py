@@ -8,7 +8,7 @@ import platform
 
 def _read_cpu_model() -> str:
     try:
-        with open("/proc/cpuinfo", "r", encoding="utf-8") as fh:
+        with open("/proc/cpuinfo", encoding="utf-8") as fh:
             for line in fh:
                 if line.startswith("model name"):
                     return line.split(":", 1)[1].strip()
@@ -19,7 +19,7 @@ def _read_cpu_model() -> str:
 
 def _read_ram_total_gb() -> float:
     try:
-        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
+        with open("/proc/meminfo", encoding="utf-8") as fh:
             for line in fh:
                 if line.startswith("MemTotal:"):
                     kb = int(line.split()[1])

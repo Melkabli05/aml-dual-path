@@ -13,10 +13,19 @@ from aml_dual_path.models.gnn_trainer import train_and_evaluate_gnn
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train and evaluate M2 or M3 GNN on HI-Small.")
-    parser.add_argument("--dataset", default="HI-Small", choices=["HI-Small", "HI-Medium", "LI-Medium"])
+    parser.add_argument(
+        "--dataset", default="HI-Small", choices=["HI-Small", "HI-Medium", "LI-Medium"]
+    )
     parser.add_argument("--model", required=True, choices=["M2", "M3"])
-    parser.add_argument("--delta-t-seconds", type=int, default=0, help="Observation delay window Δt in seconds (0, 3600, 86400).")
-    parser.add_argument("--no-format", action="store_true", help="Exclude Payment Format (ACH shortcut ablation).")
+    parser.add_argument(
+        "--delta-t-seconds",
+        type=int,
+        default=0,
+        help="Observation delay window Δt in seconds (0, 3600, 86400).",
+    )
+    parser.add_argument(
+        "--no-format", action="store_true", help="Exclude Payment Format (ACH shortcut ablation)."
+    )
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--hidden-dim", type=int, default=64)
     parser.add_argument("--batch-size", type=int, default=1024)
@@ -39,12 +48,20 @@ def main() -> None:
         include_payment_format=include_payment_format,
     )
     print(
-        f"[{args.dataset}] Built TemporalMultigraph in {time.perf_counter()-t0:.1f}s | "
+        f"[{args.dataset}] Built TemporalMultigraph in {time.perf_counter() - t0:.1f}s | "
         f"nodes={graph.num_nodes:,}, edges={graph.num_edges:,}, edge_dim={graph.edge_feat_dim}",
         flush=True,
     )
 
-    dt_tag = "0" if args.delta_t_seconds == 0 else (f"{args.delta_t_seconds // 3600}h" if args.delta_t_seconds % 3600 == 0 else f"{args.delta_t_seconds}s")
+    dt_tag = (
+        "0"
+        if args.delta_t_seconds == 0
+        else (
+            f"{args.delta_t_seconds // 3600}h"
+            if args.delta_t_seconds % 3600 == 0
+            else f"{args.delta_t_seconds}s"
+        )
+    )
     fmt_tag = "" if include_payment_format else "_no_format"
     slug = f"{args.model.lower()}{fmt_tag}_dt{dt_tag}"
 

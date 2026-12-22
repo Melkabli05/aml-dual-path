@@ -15,10 +15,14 @@ from aml_dual_path.models.m1_fast_path import (
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run Phase 2 M1 and M1-NoFormat baselines.")
-    parser.add_argument("--dataset", default="HI-Small", choices=["HI-Small", "HI-Medium", "LI-Medium"])
+    parser.add_argument(
+        "--dataset", default="HI-Small", choices=["HI-Small", "HI-Medium", "LI-Medium"]
+    )
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--reports-dir", type=Path, default=Path("reports/phase2"))
-    parser.add_argument("--models", nargs="+", default=["M1", "M1-NoFormat"], choices=["M1", "M1-NoFormat"])
+    parser.add_argument(
+        "--models", nargs="+", default=["M1", "M1-NoFormat"], choices=["M1", "M1-NoFormat"]
+    )
     parser.add_argument("--num-boost-round", type=int, default=300)
     args = parser.parse_args()
 
@@ -28,7 +32,10 @@ def main() -> None:
 
     t0 = time.perf_counter()
     feat_path = build_and_save_1hop_features(split_dir, overwrite=False)
-    print(f"[{args.dataset}] 1-hop causal features ready at {feat_path} ({time.perf_counter()-t0:.1f}s)", flush=True)
+    print(
+        f"[{args.dataset}] 1-hop causal features ready at {feat_path} ({time.perf_counter() - t0:.1f}s)",
+        flush=True,
+    )
 
     if "M1" in args.models:
         m1 = run_m1_from_parquet_dir(
@@ -59,7 +66,9 @@ def main() -> None:
             save_test_scores_path=split_dir / "m1_no_format_test_scores.npy",
             save_model_path=split_dir / "models" / "m1_no_format_booster.txt",
         )
-        (out_dir / "m1_no_format_results.json").write_text(json.dumps(m1_nf, indent=2), encoding="utf-8")
+        (out_dir / "m1_no_format_results.json").write_text(
+            json.dumps(m1_nf, indent=2), encoding="utf-8"
+        )
         tm = m1_nf["test_metrics"]
         print(
             f"[{args.dataset}] M1-NoFormat | BestIter={m1_nf['best_iteration']} | "

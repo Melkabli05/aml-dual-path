@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from aml_dual_path.graph.multigraph import TemporalMultigraph
 from aml_dual_path.models.gnn_trainer import train_and_evaluate_gnn
@@ -18,7 +17,11 @@ def _make_synthetic_cycle_multigraph(n_edges: int = 600) -> tuple[TemporalMultig
 
     # Inject 30 clean directed 3-hop cycles across train, val, and test
     for k in range(15, n_edges - 5, 20):
-        a, b, c = int((k * 3) % num_nodes), int((k * 3 + 1) % num_nodes), int((k * 3 + 2) % num_nodes)
+        a, b, c = (
+            int((k * 3) % num_nodes),
+            int((k * 3 + 1) % num_nodes),
+            int((k * 3 + 2) % num_nodes),
+        )
         src[k], dst[k] = a, b
         src[k + 1], dst[k + 1] = b, c
         src[k + 2], dst[k + 2] = c, a

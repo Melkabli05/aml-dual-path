@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from aml_dual_path.models.m4_escalation import (
     compute_structural_trigger_scores,
@@ -78,9 +77,17 @@ def test_m4_escalation_frontier_improves_over_m1_and_reconciles_9_buckets():
     assert "M4_hybrid_5pct" in policies
 
     # Full fusion and hybrid gating must beat M1 alone because M1 drops CYCLE!
-    assert policies["M4_full_fusion_100pct"]["test_metrics"]["pr_auc"] > policies["M1_only"]["test_metrics"]["pr_auc"]
-    assert policies["M4_hybrid_5pct"]["escalation_capture_by_bucket"]["CYCLE"] > policies["M4_topk_5pct"]["escalation_capture_by_bucket"]["CYCLE"]
+    assert (
+        policies["M4_full_fusion_100pct"]["test_metrics"]["pr_auc"]
+        > policies["M1_only"]["test_metrics"]["pr_auc"]
+    )
+    assert (
+        policies["M4_hybrid_5pct"]["escalation_capture_by_bucket"]["CYCLE"]
+        > policies["M4_topk_5pct"]["escalation_capture_by_bucket"]["CYCLE"]
+    )
 
     # Strict 9-bucket reconciliation check
     for p in report["policies"]:
-        assert sum(v["total"] for v in p["test_typology_recall_at_f1"].values()) == int(y_test.sum())
+        assert sum(v["total"] for v in p["test_typology_recall_at_f1"].values()) == int(
+            y_test.sum()
+        )

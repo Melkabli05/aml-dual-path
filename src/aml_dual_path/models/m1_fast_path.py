@@ -21,13 +21,16 @@ from aml_dual_path.features.streaming_1hop import (
     STREAMING_1HOP_FEATURE_COLS,
     compute_causal_1hop_features_to_parquet,
 )
-from aml_dual_path.models.m0_baseline import (
+from aml_dual_path.models.lightgbm_common import (
     CATEGORICAL_M0_BASE,
-    _build_feature_matrix,
-    _default_lgb_params,
-    _evaluate_on_test,
-    _fit_category_maps,
+    build_feature_matrix,
+    default_lgb_params,
+    evaluate_on_test,
+    fit_category_maps,
 )
+
+# Above this many training rows we trade exact-AP early stopping and original row order for speed.
+LARGE_TRAIN_ROWS = 6_000_000
 
 
 def build_and_save_1hop_features(
@@ -45,6 +48,70 @@ def build_and_save_1hop_features(
         return out_path
 
     return compute_causal_1hop_features_to_parquet(split_dir, out_path)
+
+
+def _as_slice(rows: np.ndarray) -> slice | None:
+    """Return ``slice(first, last+1)`` if ``rows`` is a consecutive ascending run, else None.
+
+    Time O(len(rows)) (vectorised check), space O(1) extra.
+    """
+    if len(rows) == 0:
+        return None
+    first, last = int(rows[0]), int(rows[-1])
+    if last - first + 1 == len(rows) and bool(np.all(np.diff(rows) == 1)):
+        return slice(first, last + 1)
+    return None
+
+
+class _TxRowIndex:
+    """Maps feature-parquet ``tx_id`` values to row positions of a split matrix.
+
+    Three strategies, chosen once from the split's tx_id layout:
+      * contiguous+sorted: row = tx_id - tx_min          (O(1) per lookup, no memory)
+      * dense LUT:         row = lut[tx_id - tx_min]     (O(1) per lookup, O(span) memory)
+      * sparse:            binary search in sorted ids   (O(log n) per lookup, O(n) memory)
+    Building costs O(n) (O(n log n) for the sparse case).
+    """
+
+    _MIN_DENSE_SPAN = 1_000_000
+
+    def __init__(self, tx_ids: np.ndarray) -> None:
+        self._n = len(tx_ids)
+        self._tx_min = int(tx_ids.min())
+        self._tx_max = int(tx_ids.max())
+        span = self._tx_max - self._tx_min + 1
+        self._contiguous = (
+            span == self._n and bool(np.all(tx_ids[1:] == tx_ids[:-1] + 1)) if self._n > 1 else True
+        )
+        self._lut: np.ndarray | None = None
+        self._order: np.ndarray | None = None
+        self._sorted_tx: np.ndarray | None = None
+        if self._contiguous:
+            return
+        if span <= max(2 * self._n, self._MIN_DENSE_SPAN):
+            self._lut = np.full(span, -1, dtype=np.int32)
+            self._lut[tx_ids - self._tx_min] = np.arange(self._n, dtype=np.int32)
+        else:
+            self._order = np.argsort(tx_ids)
+            self._sorted_tx = tx_ids[self._order]
+
+    def match(self, candidate_tx: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Return ``(src_idx, dst_rows)``: positions in ``candidate_tx`` that belong to the split
+        and the matrix rows they map to."""
+        in_range = (candidate_tx >= self._tx_min) & (candidate_tx <= self._tx_max)
+        cand_idx = np.flatnonzero(in_range)
+        if len(cand_idx) == 0:
+            return cand_idx, cand_idx
+        cand_tx = candidate_tx[cand_idx]
+        if self._contiguous:
+            return cand_idx, (cand_tx - self._tx_min).astype(np.int32, copy=False)
+        if self._lut is not None:
+            dst = self._lut[cand_tx - self._tx_min]
+            valid = dst >= 0
+            return cand_idx[valid], dst[valid]
+        pos = np.searchsorted(self._sorted_tx, cand_tx)
+        valid = (pos < self._n) & (self._sorted_tx[np.minimum(pos, self._n - 1)] == cand_tx)
+        return cand_idx[valid], self._order[pos[valid]]
 
 
 def _load_split_with_1hop(
@@ -75,9 +142,7 @@ def _load_split_with_1hop(
         if extra_cols and "pattern_bucket" in extra_cols
         else None
     )
-    X_base, base_names, cat_indices = _build_feature_matrix(
-        df, cat_maps, include_payment_format
-    )
+    X_base, base_names, cat_indices = build_feature_matrix(df, cat_maps, include_payment_format)
     del df
     gc.collect()
 
@@ -91,85 +156,27 @@ def _load_split_with_1hop(
     del X_base
     gc.collect()
 
-    tx_min = int(tx_ids.min())
-    tx_max = int(tx_ids.max())
-    span = tx_max - tx_min + 1
-    is_contiguous_sorted = (
-        span == n
-        and bool(np.all(tx_ids[1:] == tx_ids[:-1] + 1)) if n > 1 else True
-    )
-    use_direct_lut = (not is_contiguous_sorted) and (span <= max(2 * n, 1_000_000))
-
-    if use_direct_lut:
-        row_of_offset = np.full(span, -1, dtype=np.int32)
-        row_of_offset[tx_ids - tx_min] = np.arange(n, dtype=np.int32)
-    elif not is_contiguous_sorted:
-        order = np.argsort(tx_ids)
-        sorted_tx = tx_ids[order]
-
+    index = _TxRowIndex(tx_ids)
     pf = pq.ParquetFile(feat_parquet)
     filled = 0
     for rg_idx in range(pf.num_row_groups):
-        tx_tbl = pf.read_row_group(rg_idx, columns=["tx_id"])
-        rg_tx = tx_tbl.column(0).to_numpy(zero_copy_only=False).astype(np.int64, copy=False)
-        if len(rg_tx) == 0:
-            continue
-        rg_min = int(rg_tx[0])
-        rg_max = int(rg_tx[-1])
-        if rg_min <= rg_max and (rg_max < tx_min or rg_min > tx_max):
-            if int(rg_tx.max()) < tx_min or int(rg_tx.min()) > tx_max:
-                continue
-
-        # Fast contiguous slice path when both split and feature row group are contiguous
-        if (
-            is_contiguous_sorted
-            and rg_max - rg_min + 1 == len(rg_tx)
-            and rg_tx[0] == rg_min
-            and rg_tx[-1] == rg_max
-        ):
-            s_tx = max(tx_min, rg_min)
-            e_tx = min(tx_max, rg_max)
-            if s_tx > e_tx:
-                continue
-            src_s = s_tx - rg_min
-            src_e = e_tx - rg_min + 1
-            dst_s = s_tx - tx_min
-            dst_e = e_tx - tx_min + 1
-            rg_tbl = pf.read_row_group(rg_idx, columns=feat_cols)
-            for j in range(n_1hop):
-                col_arr = rg_tbl.column(j).to_numpy(zero_copy_only=False)
-                X[dst_s:dst_e, n_base + j] = col_arr[src_s:src_e]
-            filled += dst_e - dst_s
-            continue
-
-        in_range = (rg_tx >= tx_min) & (rg_tx <= tx_max)
-        if not np.any(in_range):
-            continue
-
-        cand_idx = np.flatnonzero(in_range)
-        cand_tx = rg_tx[cand_idx]
-        if is_contiguous_sorted:
-            src_idx = cand_idx
-            dst_rows = (cand_tx - tx_min).astype(np.int32, copy=False)
-        elif use_direct_lut:
-            dst = row_of_offset[cand_tx - tx_min]
-            valid = dst >= 0
-            src_idx = cand_idx[valid]
-            dst_rows = dst[valid]
-        else:
-            pos = np.searchsorted(sorted_tx, cand_tx)
-            valid = (pos < n) & (sorted_tx[np.minimum(pos, n - 1)] == cand_tx)
-            src_idx = cand_idx[valid]
-            dst_rows = order[pos[valid]]
-
+        rg_tx = (
+            pf.read_row_group(rg_idx, columns=["tx_id"])
+            .column(0)
+            .to_numpy(zero_copy_only=False)
+            .astype(np.int64, copy=False)
+        )
+        src_idx, dst_rows = index.match(rg_tx)
         if len(dst_rows) == 0:
             continue
-
         rg_tbl = pf.read_row_group(rg_idx, columns=feat_cols)
-        full_match = len(src_idx) == len(rg_tx)
+        # Contiguous destination run -> slice copy; fancy-index scatter into an F-order matrix
+        # is ~10x slower at 32M rows.
+        dst_slice = _as_slice(dst_rows)
         for j in range(n_1hop):
             col_arr = rg_tbl.column(j).to_numpy(zero_copy_only=False)
-            X[dst_rows, n_base + j] = col_arr if full_match else col_arr[src_idx]
+            values = col_arr if len(src_idx) == len(rg_tx) else col_arr[src_idx]
+            X[dst_slice if dst_slice is not None else dst_rows, n_base + j] = values
         filled += len(dst_rows)
 
     if filled != n:
@@ -178,9 +185,7 @@ def _load_split_with_1hop(
         )
 
     feature_names = base_names + feat_cols
-    del tx_ids
-    if use_direct_lut:
-        del row_of_offset
+    del tx_ids, index
     gc.collect()
     return X, feature_names, cat_indices, y, buckets
 
@@ -220,24 +225,28 @@ def run_m1_from_parquet_dir(
 
     # Fit categorical maps strictly on train split
     train_cats_df = pl.read_parquet(split_dir / "train.parquet", columns=list(cat_cols))
-    cat_maps = _fit_category_maps(train_cats_df, cat_cols)
+    cat_maps = fit_category_maps(train_cats_df, cat_cols)
     del train_cats_df
 
     # Construct binned LightGBM training dataset and immediately free raw float32 X_train
+    # Sorting by tx_id enables the fast contiguous-copy path but changes LightGBM row order
+    # (and thus binning samples). Restrict it to out-of-core scale so that small datasets keep
+    # the original Gate 1/2 row order and reproduce those results exactly.
+    n_train_rows = pq.ParquetFile(split_dir / "train.parquet").metadata.num_rows
     X_train, feature_names, cat_indices, y_train, _ = _load_split_with_1hop(
         split_dir / "train.parquet",
         feat_parquet,
         base_cols,
         cat_maps,
         include_payment_format,
-        sort_by_tx_id=True,
+        sort_by_tx_id=n_train_rows > LARGE_TRAIN_ROWS,
     )
     n_train = len(y_train)
-    lgb_params = _default_lgb_params(seed, n_train)
+    lgb_params = default_lgb_params(seed, n_train)
     # On large validation splits (>2M rows), use O(N) calibrated binary_logloss for per-round
     # early stopping instead of O(N log N) sorting every round; full val/test PR-AUC is still
     # computed exactly after training.
-    if n_train > 6_000_000:
+    if n_train > LARGE_TRAIN_ROWS:
         lgb_params["metric"] = "binary_logloss"
 
     dtrain = lgb.Dataset(
@@ -319,7 +328,7 @@ def run_m1_from_parquet_dir(
         extra_cols=["pattern_bucket"],
     )
 
-    return _evaluate_on_test(
+    return evaluate_on_test(
         booster,
         model_name,
         include_payment_format,

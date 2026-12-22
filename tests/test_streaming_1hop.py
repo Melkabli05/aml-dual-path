@@ -110,11 +110,39 @@ def test_zero_future_leakage_invariant():
         (1, base + 300, "002", "B", "001", "A", 95.0, "US Dollar", 95.0, "US Dollar", "ACH", 1),
         (2, base + 600, "001", "A", "003", "C", 90.0, "US Dollar", 90.0, "US Dollar", "ACH", 1),
     ]
-    future_a = prefix_rows + [
-        (3, base + 900, "003", "C", "001", "A", 99999.0, "US Dollar", 99999.0, "US Dollar", "ACH", 1),
-        (4, base + 1200, "001", "A", "002", "B", 88888.0, "US Dollar", 88888.0, "US Dollar", "ACH", 1),
+    future_a = [
+        *prefix_rows,
+        (
+            3,
+            base + 900,
+            "003",
+            "C",
+            "001",
+            "A",
+            99999.0,
+            "US Dollar",
+            99999.0,
+            "US Dollar",
+            "ACH",
+            1,
+        ),
+        (
+            4,
+            base + 1200,
+            "001",
+            "A",
+            "002",
+            "B",
+            88888.0,
+            "US Dollar",
+            88888.0,
+            "US Dollar",
+            "ACH",
+            1,
+        ),
     ]
-    future_b = prefix_rows + [
+    future_b = [
+        *prefix_rows,
         (3, base + 900, "099", "Z", "099", "Y", 1.0, "Euro", 1.0, "Euro", "Cash", 0),
     ]
 

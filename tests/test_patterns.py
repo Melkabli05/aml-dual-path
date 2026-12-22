@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import polars as pl
 import pytest
 
@@ -9,7 +10,6 @@ from aml_dual_path.data.patterns import (
     parse_patterns_file,
     reconcile_pattern_counts,
 )
-
 
 SAMPLE_PATTERNS = """\
 BEGIN LAUNDERING ATTEMPT - FAN-OUT:  Max 2-degree Fan-Out

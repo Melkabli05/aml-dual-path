@@ -6,41 +6,42 @@
 
 ---
 
-## Repository Structure
+## Architecture
 
-```text
-aml-dual-path/
-├── src/aml_dual_path/
-│   ├── data/
-│   │   ├── patterns.py          # 9-bucket IBM AMLworld *_Patterns.txt parser & reconciler
-│   │   └── splits.py            # Out-of-core DuckDB leakage sanitization & 60/20/20 Parquet splits
-│   ├── features/
-│   │   ├── streaming_1hop.py    # Strictly causal 1-hop sliding windows (1h, 6h, 24h, 7d)
-│   │   └── _streaming_1hop_core.cpp  # O(N) C++17 stateful sliding-window core
-│   ├── graph/
-│   │   ├── multigraph.py        # Temporal directed multigraph CSR & causal bidirectional ports
-│   │   ├── sampler.py           # Leak-free temporal k-hop sampler with Ego-IDs & Δt cutoffs
-│   │   └── _temporal_sampler_core.cpp # C++17 CSR temporal k-hop sampler
-│   ├── eval/
-│   │   └── metrics.py           # PR-AUC, Minority F1, Recall @ 1%/0.5% FPR, 9-bucket recall
-│   └── models/
-│       ├── m0_baseline.py       # M0 (raw tabular LightGBM) & M0-NoFormat (ACH shortcut audit)
-│       ├── m1_fast_path.py      # M1 (1-hop windowed LightGBM) & M1-NoFormat
-│       ├── gnn_models.py        # M2 (VanillaGIN) & M3 (DirectedMultiGNN: RevMP + Ports + Ego-IDs)
-│       └── gnn_trainer.py       # Bayes prior-shift calibrated GNN training & full-split eval
-├── scripts/
-│   ├── run_phase1.py            # End-to-end Phase 1 data audit, split, and M0 runner
-│   ├── run_phase2_m1.py         # Phase 2 M1 & M1-NoFormat Fast-Path runner
-│   ├── run_phase2_gnn.py        # Phase 2 M2 & M3 GNN runner across Δt ∈ {0, 1h, 24h}
-│   ├── generate_gate1_report.py # Programmatic Gate 1 report generator
-│   └── generate_gate2_report.py # Programmatic Gate 2 report generator
-├── tests/                       # 17 unit & invariant tests (causality, ports, Δt cutoffs, calibration)
-├── docs/
-│   ├── phase1_sota_review.md    # 2023–2026 SOTA literature review mapped to RQ1–RQ4
-│   ├── gate1_signoff.md         # Gate 1 empirical audit & supervisor RQ sign-off brief
-│   └── gate2_signoff.md         # Gate 2 ablation matrix, Δt curve & 9-bucket typology diagnostics
-└── reports/                     # Reproducible JSON audit & baseline metric artifacts
+### Module map
+
+| Package | Responsibility | Key modules |
+|---|---|---|
+| `data` | Leakage sanitization, chronological 60/20/20 splits, 9-bucket typology | `splits.py`, `patterns.py` |
+| `features` | Strictly causal 1-hop sliding-window features (O(N), C++17 core) | `streaming_1hop.py` |
+| `graph` | Temporal multigraph: ports → CSR → in-memory/mmap stores → Δt-safe sampler | `ports.py`, `multigraph.py`, `mmap_store.py`, `sampler.py` |
+| `models` | M0/M1 LightGBM (`lightgbm_common.py` shared), M2/M3 GNNs, M4 escalation fusion | `m0_baseline.py`, `m1_fast_path.py`, `gnn_models.py`, `gnn_trainer.py`, `m4_escalation.py` |
+| `eval` | PR-AUC, minority F1, Recall@1%/0.5% FPR, typology recall | `metrics.py` |
+| `utils` | Provenance (hardware/seed/runtime), seeding, structured logging | `provenance.py`, `seeding.py`, `logging_utils.py` |
+
+`scripts/` are thin experiment drivers (one per phase); all reusable logic lives in the package.
+Phase 4 serving code will live in `aml_dual_path/serving/`.
+
+### Data flow
+
+```mermaid
+flowchart LR
+    RAW[Raw IBM AMLworld CSV] --> SAN[data.splits: sanitize + 60/20/20 chronological]
+    SAN --> PAT[data.patterns: 9-bucket typology]
+    SAN --> F1[features.streaming_1hop: causal windows]
+    SAN --> G[graph: ports + time-sorted CSR]
+    F1 --> M01[models: M0 / M1 LightGBM]
+    G --> S[graph.sampler: Δt-safe k-hop]
+    S --> M23[models: M2 GIN / M3 Multi-GNN]
+    M01 --> M4[models.m4_escalation: top-K fusion]
+    M23 --> M4
+    M01 --> EV[eval.metrics + reports/*.json]
+    M23 --> EV
+    M4 --> EV
 ```
+
+Conventions, commands and how to add a model: see [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).
+Profiling record: [docs/profiling.md](docs/profiling.md).
 
 ## Quick Start
 
