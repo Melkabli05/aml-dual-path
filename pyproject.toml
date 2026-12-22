@@ -12,7 +12,17 @@ dependencies = [
     "pyarrow>=18.0.0",
     "scikit-learn>=1.6.0",
     "scipy>=1.14.0",
+    "torch>=2.6.0,<2.9.0",
+    "torch-geometric>=2.6.0",
 ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
 
 [dependency-groups]
 dev = [
