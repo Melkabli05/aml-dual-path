@@ -201,3 +201,80 @@ extern "C" SampleResult* sample_temporal_khop_cpp(
 
     return res;
 }
+
+extern "C" void build_csr_and_ports_cpp(
+    int32_t num_nodes,
+    int64_t num_edges,
+    const int32_t* node_ids,
+    const int32_t* neighbor_ids,
+    const int64_t* ts,
+    int64_t* indptr_out,
+    int32_t* edges_out,
+    int64_t* ts_out,
+    int32_t* ports_out
+) {
+    // 1. Degree counting
+    std::memset(indptr_out, 0, sizeof(int64_t) * static_cast<size_t>(num_nodes + 1));
+    for (int64_t e = 0; e < num_edges; ++e) {
+        indptr_out[node_ids[e] + 1]++;
+    }
+    for (int32_t u = 0; u < num_nodes; ++u) {
+        indptr_out[u + 1] += indptr_out[u];
+    }
+
+    // 2. Scatter edges in arrival (edge_id) order
+    std::vector<int64_t> cursor(indptr_out, indptr_out + num_nodes);
+    for (int64_t e = 0; e < num_edges; ++e) {
+        int32_t u = node_ids[e];
+        int64_t pos = cursor[u]++;
+        edges_out[pos] = static_cast<int32_t>(e);
+        ts_out[pos] = ts[e];
+    }
+
+    // 3. Ensure each node's slice is sorted by (ts, edge_id) and assign causal port IDs
+    std::unordered_map<int32_t, int32_t> port_map;
+    std::vector<int32_t> tmp_edges;
+    for (int32_t u = 0; u < num_nodes; ++u) {
+        const int64_t s = indptr_out[u];
+        const int64_t e_end = indptr_out[u + 1];
+        const int64_t deg = e_end - s;
+        if (deg <= 0) continue;
+
+        bool sorted = true;
+        for (int64_t p = s + 1; p < e_end; ++p) {
+            if (ts_out[p] < ts_out[p - 1]) {
+                sorted = false;
+                break;
+            }
+        }
+        if (!sorted) {
+            tmp_edges.assign(edges_out + s, edges_out + e_end);
+            std::sort(tmp_edges.begin(), tmp_edges.end(), [&](int32_t a, int32_t b) {
+                if (ts[a] != ts[b]) return ts[a] < ts[b];
+                return a < b;
+            });
+            for (int64_t i = 0; i < deg; ++i) {
+                int32_t eid = tmp_edges[static_cast<size_t>(i)];
+                edges_out[s + i] = eid;
+                ts_out[s + i] = ts[eid];
+            }
+        }
+
+        // Assign causal port numbers in arrival (edge_id) order (for sorted streams, identical to CSR order)
+        port_map.clear();
+        if (deg > 16) port_map.reserve(static_cast<size_t>(deg));
+        for (int64_t p = s; p < e_end; ++p) {
+            int32_t eid = edges_out[p];
+            int32_t nb = neighbor_ids[eid];
+            auto it = port_map.find(nb);
+            if (it == port_map.end()) {
+                int32_t pid = static_cast<int32_t>(port_map.size());
+                port_map.emplace(nb, pid);
+                ports_out[eid] = pid;
+            } else {
+                ports_out[eid] = it->second;
+            }
+        }
+    }
+}
+

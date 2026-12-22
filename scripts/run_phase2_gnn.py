@@ -22,7 +22,8 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=1024)
     parser.add_argument("--eval-batch-size", type=int, default=8192)
     parser.add_argument("--fanouts", type=int, nargs="+", default=[10, 5])
-    parser.add_argument("--neg-ratio", type=int, default=15)
+    parser.add_argument("--neg-ratio", type=int, default=20)
+    parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--reports-dir", type=Path, default=Path("reports/phase2"))
     args = parser.parse_args()
@@ -59,7 +60,10 @@ def main() -> None:
         hidden_dim=args.hidden_dim,
         fanouts=tuple(args.fanouts),
         neg_ratio=args.neg_ratio,
+        device=args.device,
+        save_val_scores_path=split_dir / f"{slug}_val_scores.npy",
         save_test_scores_path=split_dir / f"{slug}_test_scores.npy",
+        save_checkpoint_path=split_dir / "models" / f"{slug}.pt",
     )
 
     out_path = out_dir / f"{slug}_results.json"

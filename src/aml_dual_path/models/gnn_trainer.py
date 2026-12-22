@@ -105,6 +105,8 @@ def train_and_evaluate_gnn(
     seed: int = 42,
     device: str = "cpu",
     save_test_scores_path: str | Path | None = None,
+    save_val_scores_path: str | Path | None = None,
+    save_checkpoint_path: str | Path | None = None,
 ) -> dict:
     """Train M2 (VanillaGIN) or M3 (DirectedMultiGNN) and evaluate on full chronological val/test."""
     if model_type not in ("M2", "M3"):
@@ -264,6 +266,28 @@ def train_and_evaluate_gnn(
     fpr_1pct_thresh = find_threshold_at_fpr(y_val, val_scores, target_fpr=0.01)
     fpr_05pct_thresh = find_threshold_at_fpr(y_val, val_scores, target_fpr=0.005)
     val_metrics = compute_aml_metrics(y_val, val_scores, f1_thresh, fpr_1pct_thresh, fpr_05pct_thresh)
+    if save_val_scores_path is not None:
+        Path(save_val_scores_path).parent.mkdir(parents=True, exist_ok=True)
+        np.save(save_val_scores_path, val_scores.astype(np.float64))
+    if save_checkpoint_path is not None:
+        ckpt_path = Path(save_checkpoint_path)
+        ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(
+            {
+                "model_type": model_type,
+                "model_name": model_name,
+                "edge_in_dim": graph.edge_feat_dim,
+                "hidden_dim": hidden_dim,
+                "num_layers": num_layers,
+                "dropout": dropout,
+                "delta_t_seconds": int(delta_t_seconds),
+                "log_odds_shift": float(log_odds_shift),
+                "f1_threshold": float(f1_thresh),
+                "fpr_1pct_threshold": float(fpr_1pct_thresh),
+                "state_dict": model.state_dict(),
+            },
+            ckpt_path,
+        )
 
     # Full 100% test split scoring
     test_scores, test_pred_sec, t_chk = score_edges_chronologically(
@@ -285,7 +309,7 @@ def train_and_evaluate_gnn(
 
     if save_test_scores_path is not None:
         Path(save_test_scores_path).parent.mkdir(parents=True, exist_ok=True)
-        np.save(save_test_scores_path, test_scores.astype(np.float32))
+        np.save(save_test_scores_path, test_scores.astype(np.float64))
 
     # Measure single-event k-hop sampling + GNN forward pass latency (50 test samples)
     sample_n = min(50, len(test_eids))

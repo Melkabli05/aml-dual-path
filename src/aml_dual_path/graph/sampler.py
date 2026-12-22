@@ -66,6 +66,18 @@ def _get_sampler_lib() -> ctypes.CDLL:
     lib.sample_temporal_khop_cpp.restype = ctypes.POINTER(_CSampleResult)
     lib.free_sample_result.argtypes = [ctypes.POINTER(_CSampleResult)]
     lib.free_sample_result.restype = None
+    lib.build_csr_and_ports_cpp.argtypes = [
+        ctypes.c_int32,                  # num_nodes
+        ctypes.c_int64,                  # num_edges
+        ctypes.POINTER(ctypes.c_int32),  # node_ids
+        ctypes.POINTER(ctypes.c_int32),  # neighbor_ids
+        ctypes.POINTER(ctypes.c_int64),  # ts
+        ctypes.POINTER(ctypes.c_int64),  # indptr_out
+        ctypes.POINTER(ctypes.c_int32),  # edges_out
+        ctypes.POINTER(ctypes.c_int64),  # ts_out
+        ctypes.POINTER(ctypes.c_int32),  # ports_out
+    ]
+    lib.build_csr_and_ports_cpp.restype = None
     _SAMPLER_LIB = lib
     return lib
 

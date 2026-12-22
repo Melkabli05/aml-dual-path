@@ -180,6 +180,7 @@ def _evaluate_on_test(
     train_seconds: float,
     t_start: float,
     seed: int = 42,
+    save_test_scores_path: str | Path | None = None,
 ) -> dict:
     from aml_dual_path.utils.provenance import collect_hardware_info
 
@@ -187,6 +188,10 @@ def _evaluate_on_test(
     test_scores = booster.predict(X_test, num_iteration=booster.best_iteration)
     pred_seconds = time.perf_counter() - t_pred0
     throughput_tx_per_sec = float(len(y_test) / pred_seconds) if pred_seconds > 0 else 0.0
+
+    if save_test_scores_path is not None:
+        Path(save_test_scores_path).parent.mkdir(parents=True, exist_ok=True)
+        np.save(save_test_scores_path, test_scores.astype(np.float32))
 
     sample_n = min(200, len(X_test))
     latencies_ms = []

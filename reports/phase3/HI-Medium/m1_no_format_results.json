@@ -1,0 +1,460 @@
+{
+  "model_name": "M1-NoFormat",
+  "include_payment_format": false,
+  "seed": 42,
+  "hardware": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "arch": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count_logical": 4,
+    "ram_total_gb": 15.64,
+    "device": "cpu",
+    "gpu": "none (CPU-only)",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "lightgbm": "4.7.0"
+  },
+  "features": [
+    "amount_received",
+    "amount_paid",
+    "log1p_amount_received",
+    "log1p_amount_paid",
+    "amount_diff",
+    "amount_ratio",
+    "same_currency",
+    "same_bank",
+    "self_transfer",
+    "hour_of_day",
+    "day_of_week",
+    "receiving_currency",
+    "payment_currency",
+    "sender_out_tx_cnt_1h",
+    "sender_out_amt_sum_1h",
+    "sender_out_uniq_dst_1h",
+    "sender_amt_to_mean_ratio_1h",
+    "receiver_in_tx_cnt_1h",
+    "receiver_in_amt_sum_1h",
+    "receiver_in_uniq_src_1h",
+    "receiver_amt_to_mean_ratio_1h",
+    "sender_out_tx_cnt_6h",
+    "sender_out_amt_sum_6h",
+    "sender_out_uniq_dst_6h",
+    "sender_amt_to_mean_ratio_6h",
+    "receiver_in_tx_cnt_6h",
+    "receiver_in_amt_sum_6h",
+    "receiver_in_uniq_src_6h",
+    "receiver_amt_to_mean_ratio_6h",
+    "sender_out_tx_cnt_24h",
+    "sender_out_amt_sum_24h",
+    "sender_out_uniq_dst_24h",
+    "sender_amt_to_mean_ratio_24h",
+    "receiver_in_tx_cnt_24h",
+    "receiver_in_amt_sum_24h",
+    "receiver_in_uniq_src_24h",
+    "receiver_amt_to_mean_ratio_24h",
+    "sender_out_tx_cnt_7d",
+    "sender_out_amt_sum_7d",
+    "sender_out_uniq_dst_7d",
+    "sender_amt_to_mean_ratio_7d",
+    "receiver_in_tx_cnt_7d",
+    "receiver_in_amt_sum_7d",
+    "receiver_in_uniq_src_7d",
+    "receiver_amt_to_mean_ratio_7d",
+    "sender_secs_since_prev_out",
+    "receiver_secs_since_prev_in",
+    "sender_in_tx_cnt_24h",
+    "sender_in_amt_sum_24h",
+    "sender_in_out_amt_ratio_24h",
+    "receiver_out_tx_cnt_24h",
+    "receiver_out_amt_sum_24h",
+    "pair_tx_cnt_24h",
+    "pair_amt_sum_24h",
+    "pair_tx_cnt_7d",
+    "recip_tx_cnt_24h",
+    "recip_amt_sum_24h",
+    "recip_tx_cnt_7d",
+    "has_recip_24h",
+    "has_recip_7d"
+  ],
+  "best_iteration": 200,
+  "val_metrics": {
+    "pr_auc": 0.6302026173222529,
+    "minority_f1": 0.6577694319629803,
+    "precision_at_f1_thresh": 0.8375747224594364,
+    "recall_at_f1_thresh": 0.5415194346289752,
+    "fpr_at_f1_thresh": 0.00014931245617577358,
+    "recall_at_1pct_fpr": 0.798476148409894,
+    "actual_fpr_at_1pct_thresh": 0.010000009420344238,
+    "recall_at_05pct_fpr": 0.7228356890459364,
+    "actual_fpr_at_05pct_thresh": 0.005000004710172119,
+    "oracle_test_recall_at_1pct_fpr": 0.798476148409894,
+    "oracle_test_recall_at_05pct_fpr": 0.7228356890459364,
+    "f1_threshold": 0.2514460955376065,
+    "fpr_1pct_threshold": 0.010198530058936619,
+    "fpr_05pct_threshold": 0.022051564829894316
+  },
+  "test_metrics": {
+    "pr_auc": 0.45975585087248017,
+    "minority_f1": 0.4960602346349151,
+    "precision_at_f1_thresh": 0.5825622044005758,
+    "recall_at_f1_thresh": 0.43192559841439243,
+    "fpr_at_f1_thresh": 0.0003185966929977155,
+    "recall_at_1pct_fpr": 0.7248056106113737,
+    "actual_fpr_at_1pct_thresh": 0.016745630516980418,
+    "recall_at_05pct_fpr": 0.6548254307059003,
+    "actual_fpr_at_05pct_thresh": 0.008705223039657284,
+    "oracle_test_recall_at_1pct_fpr": 0.6670224119530416,
+    "oracle_test_recall_at_05pct_fpr": 0.6005488641561214,
+    "f1_threshold": 0.2514460955376065,
+    "fpr_1pct_threshold": 0.010198530058936619,
+    "fpr_05pct_threshold": 0.022051564829894316
+  },
+  "test_typology_recall_at_f1": {
+    "FAN-IN": {
+      "total": 474,
+      "detected": 364,
+      "recall": 0.7679324894514767
+    },
+    "FAN-OUT": {
+      "total": 325,
+      "detected": 220,
+      "recall": 0.676923076923077
+    },
+    "CYCLE": {
+      "total": 378,
+      "detected": 256,
+      "recall": 0.6772486772486772
+    },
+    "SCATTER-GATHER": {
+      "total": 677,
+      "detected": 515,
+      "recall": 0.7607090103397341
+    },
+    "GATHER-SCATTER": {
+      "total": 826,
+      "detected": 634,
+      "recall": 0.7675544794188862
+    },
+    "RANDOM": {
+      "total": 332,
+      "detected": 211,
+      "recall": 0.6355421686746988
+    },
+    "BIPARTITE": {
+      "total": 320,
+      "detected": 209,
+      "recall": 0.653125
+    },
+    "STACK": {
+      "total": 729,
+      "detected": 413,
+      "recall": 0.5665294924554184
+    },
+    "UNASSIGNED": {
+      "total": 2498,
+      "detected": 11,
+      "recall": 0.004403522818254604
+    }
+  },
+  "test_typology_recall_at_1pct_fpr": {
+    "FAN-IN": {
+      "total": 474,
+      "detected": 458,
+      "recall": 0.9662447257383966
+    },
+    "FAN-OUT": {
+      "total": 325,
+      "detected": 308,
+      "recall": 0.9476923076923077
+    },
+    "CYCLE": {
+      "total": 378,
+      "detected": 366,
+      "recall": 0.9682539682539683
+    },
+    "SCATTER-GATHER": {
+      "total": 677,
+      "detected": 658,
+      "recall": 0.9719350073855244
+    },
+    "GATHER-SCATTER": {
+      "total": 826,
+      "detected": 804,
+      "recall": 0.9733656174334141
+    },
+    "RANDOM": {
+      "total": 332,
+      "detected": 319,
+      "recall": 0.9608433734939759
+    },
+    "BIPARTITE": {
+      "total": 320,
+      "detected": 303,
+      "recall": 0.946875
+    },
+    "STACK": {
+      "total": 729,
+      "detected": 693,
+      "recall": 0.9506172839506173
+    },
+    "UNASSIGNED": {
+      "total": 2498,
+      "detected": 845,
+      "recall": 0.33827061649319456
+    }
+  },
+  "feature_importance_gain": [
+    {
+      "feature": "pair_tx_cnt_7d",
+      "gain": 384473.69132852554
+    },
+    {
+      "feature": "day_of_week",
+      "gain": 221520.59702062607
+    },
+    {
+      "feature": "sender_secs_since_prev_out",
+      "gain": 136845.547185421
+    },
+    {
+      "feature": "receiver_secs_since_prev_in",
+      "gain": 74709.75394296646
+    },
+    {
+      "feature": "amount_received",
+      "gain": 67716.03564119339
+    },
+    {
+      "feature": "receiver_in_tx_cnt_7d",
+      "gain": 60395.73592329025
+    },
+    {
+      "feature": "recip_tx_cnt_7d",
+      "gain": 46924.56107521057
+    },
+    {
+      "feature": "amount_paid",
+      "gain": 37734.9242515564
+    },
+    {
+      "feature": "receiver_in_uniq_src_7d",
+      "gain": 35564.44957447052
+    },
+    {
+      "feature": "self_transfer",
+      "gain": 35409.71490955353
+    },
+    {
+      "feature": "sender_in_amt_sum_24h",
+      "gain": 32676.661069869995
+    },
+    {
+      "feature": "sender_out_amt_sum_7d",
+      "gain": 30808.228230953217
+    },
+    {
+      "feature": "pair_tx_cnt_24h",
+      "gain": 28859.618086338043
+    },
+    {
+      "feature": "receiving_currency",
+      "gain": 27674.763849258423
+    },
+    {
+      "feature": "hour_of_day",
+      "gain": 27323.59273815155
+    },
+    {
+      "feature": "pair_amt_sum_24h",
+      "gain": 24300.632672309875
+    },
+    {
+      "feature": "sender_out_uniq_dst_7d",
+      "gain": 22568.14150619507
+    },
+    {
+      "feature": "log1p_amount_received",
+      "gain": 22527.020726680756
+    },
+    {
+      "feature": "sender_out_tx_cnt_24h",
+      "gain": 21714.305667877197
+    },
+    {
+      "feature": "sender_in_out_amt_ratio_24h",
+      "gain": 20541.95066833496
+    },
+    {
+      "feature": "sender_out_amt_sum_1h",
+      "gain": 20353.463928222656
+    },
+    {
+      "feature": "sender_amt_to_mean_ratio_7d",
+      "gain": 19327.426147460938
+    },
+    {
+      "feature": "payment_currency",
+      "gain": 17315.54220724106
+    },
+    {
+      "feature": "sender_out_tx_cnt_7d",
+      "gain": 15899.746134757996
+    },
+    {
+      "feature": "receiver_in_uniq_src_1h",
+      "gain": 14171.399531364441
+    },
+    {
+      "feature": "sender_out_tx_cnt_1h",
+      "gain": 13413.847881793976
+    },
+    {
+      "feature": "sender_out_uniq_dst_24h",
+      "gain": 13231.658013343811
+    },
+    {
+      "feature": "receiver_in_amt_sum_1h",
+      "gain": 11839.710486888885
+    },
+    {
+      "feature": "sender_out_amt_sum_24h",
+      "gain": 11253.016010761261
+    },
+    {
+      "feature": "sender_out_uniq_dst_6h",
+      "gain": 10659.403345108032
+    },
+    {
+      "feature": "receiver_amt_to_mean_ratio_7d",
+      "gain": 10350.26827096939
+    },
+    {
+      "feature": "log1p_amount_paid",
+      "gain": 7805.416829109192
+    },
+    {
+      "feature": "sender_amt_to_mean_ratio_1h",
+      "gain": 7755.243595600128
+    },
+    {
+      "feature": "has_recip_7d",
+      "gain": 7575.560118675232
+    },
+    {
+      "feature": "receiver_out_tx_cnt_24h",
+      "gain": 7070.277728557587
+    },
+    {
+      "feature": "receiver_amt_to_mean_ratio_1h",
+      "gain": 6382.829665660858
+    },
+    {
+      "feature": "sender_out_amt_sum_6h",
+      "gain": 6112.131072044373
+    },
+    {
+      "feature": "receiver_in_amt_sum_7d",
+      "gain": 6104.628858566284
+    },
+    {
+      "feature": "same_bank",
+      "gain": 6007.945879936218
+    },
+    {
+      "feature": "receiver_in_amt_sum_24h",
+      "gain": 5788.159846305847
+    },
+    {
+      "feature": "sender_out_tx_cnt_6h",
+      "gain": 5604.9590702056885
+    },
+    {
+      "feature": "sender_in_tx_cnt_24h",
+      "gain": 5311.291957855225
+    },
+    {
+      "feature": "receiver_in_tx_cnt_24h",
+      "gain": 4902.17394733429
+    },
+    {
+      "feature": "receiver_amt_to_mean_ratio_24h",
+      "gain": 4727.578870296478
+    },
+    {
+      "feature": "receiver_out_amt_sum_24h",
+      "gain": 4355.058327674866
+    },
+    {
+      "feature": "sender_amt_to_mean_ratio_6h",
+      "gain": 4285.663766860962
+    },
+    {
+      "feature": "receiver_in_tx_cnt_1h",
+      "gain": 4155.507160186768
+    },
+    {
+      "feature": "receiver_in_uniq_src_24h",
+      "gain": 4137.360796451569
+    },
+    {
+      "feature": "sender_out_uniq_dst_1h",
+      "gain": 4121.5104804039
+    },
+    {
+      "feature": "sender_amt_to_mean_ratio_24h",
+      "gain": 3091.7834010124207
+    },
+    {
+      "feature": "receiver_in_uniq_src_6h",
+      "gain": 1942.1426873207092
+    },
+    {
+      "feature": "receiver_in_amt_sum_6h",
+      "gain": 1761.345844745636
+    },
+    {
+      "feature": "same_currency",
+      "gain": 1593.392837524414
+    },
+    {
+      "feature": "receiver_amt_to_mean_ratio_6h",
+      "gain": 1548.7997813224792
+    },
+    {
+      "feature": "receiver_in_tx_cnt_6h",
+      "gain": 992.4108057022095
+    },
+    {
+      "feature": "recip_amt_sum_24h",
+      "gain": 769.5415964126587
+    },
+    {
+      "feature": "amount_ratio",
+      "gain": 516.9414048194885
+    },
+    {
+      "feature": "recip_tx_cnt_24h",
+      "gain": 223.16424942016602
+    },
+    {
+      "feature": "has_recip_24h",
+      "gain": 22.11482048034668
+    },
+    {
+      "feature": "amount_diff",
+      "gain": 15.454700469970703
+    }
+  ],
+  "systems": {
+    "train_seconds": 370.24,
+    "total_seconds": 528.42,
+    "batch_predict_seconds": 28.704,
+    "batch_throughput_tx_per_sec": 222209.4,
+    "single_event_latency_ms": {
+      "p50": 0.084,
+      "p95": 0.611,
+      "p99": 4.191
+    },
+    "peak_rss_mb": 7367.4
+  }
+}

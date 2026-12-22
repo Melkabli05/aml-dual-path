@@ -175,3 +175,109 @@ def compute_causal_1hop_features(df: pl.DataFrame) -> pl.DataFrame:
     for idx, col in enumerate(STREAMING_1HOP_FEATURE_COLS):
         data[col] = out[:, idx]
     return pl.DataFrame(data)
+
+
+def compute_causal_1hop_features_to_parquet(
+    split_dir: str | Path,
+    out_path: str | Path,
+    chunk_rows: int = 1_000_000,
+) -> Path:
+    """Compute strictly causal 1-hop features for 32M+ rows with bounded RAM via memmap + chunked Parquet."""
+    import gc
+    import tempfile
+    import duckdb
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    split_dir = Path(split_dir)
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Use DuckDB to map (bank:account) -> dense Int32 node_id out-of-core across train+val+test
+    p_train = (split_dir / "train.parquet").as_posix()
+    p_val = (split_dir / "val.parquet").as_posix()
+    p_test = (split_dir / "test.parquet").as_posix()
+
+    con = duckdb.connect()
+    try:
+        con.execute("SET memory_limit='8GB'")
+        con.execute("SET preserve_insertion_order=false")
+        con.execute(
+            f"""
+            CREATE TEMP VIEW all_tx AS
+            SELECT tx_id, timestamp_epoch, from_bank, from_account, to_bank, to_account, amount_received, amount_paid
+            FROM read_parquet(['{p_train}', '{p_val}', '{p_test}'])
+            """
+        )
+        con.execute(
+            """
+            CREATE TEMP TABLE node_map AS
+            SELECT acct, CAST(ROW_NUMBER() OVER (ORDER BY acct) - 1 AS INTEGER) AS node_id
+            FROM (
+                SELECT from_bank || ':' || from_account AS acct FROM all_tx
+                UNION
+                SELECT to_bank || ':' || to_account AS acct FROM all_tx
+            )
+            """
+        )
+        num_nodes = int(con.sql("SELECT COUNT(*) FROM node_map").fetchall()[0][0])
+        tbl = con.sql(
+            """
+            SELECT
+                t.tx_id::BIGINT AS tx_id,
+                t.timestamp_epoch::BIGINT AS ts,
+                s.node_id::INTEGER AS src_id,
+                d.node_id::INTEGER AS dst_id,
+                t.amount_received::DOUBLE AS amt_recv,
+                t.amount_paid::DOUBLE AS amt_paid
+            FROM all_tx t
+            JOIN node_map s ON (t.from_bank || ':' || t.from_account) = s.acct
+            JOIN node_map d ON (t.to_bank || ':' || t.to_account) = d.acct
+            ORDER BY t.tx_id ASC
+            """
+        ).to_arrow_table()
+    finally:
+        con.close()
+
+    n = tbl.num_rows
+    tx_id = np.ascontiguousarray(tbl["tx_id"].to_numpy(zero_copy_only=False), dtype=np.int64)
+    ts = np.ascontiguousarray(tbl["ts"].to_numpy(zero_copy_only=False), dtype=np.int64)
+    src = np.ascontiguousarray(tbl["src_id"].to_numpy(zero_copy_only=False), dtype=np.int32)
+    dst = np.ascontiguousarray(tbl["dst_id"].to_numpy(zero_copy_only=False), dtype=np.int32)
+    amt_recv = np.ascontiguousarray(tbl["amt_recv"].to_numpy(zero_copy_only=False), dtype=np.float64)
+    amt_paid = np.ascontiguousarray(tbl["amt_paid"].to_numpy(zero_copy_only=False), dtype=np.float64)
+    del tbl
+    gc.collect()
+
+    n_feats = len(STREAMING_1HOP_FEATURE_COLS)
+    out_arr = np.empty((n, n_feats), dtype=np.float32)
+    lib = _get_native_lib()
+    lib.compute_1hop_causal_core(
+        n,
+        num_nodes,
+        ts.ctypes.data_as(ctypes.POINTER(ctypes.c_int64)),
+        src.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        dst.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        amt_recv.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        amt_paid.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        out_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_float)),
+    )
+    del ts, src, dst, amt_recv, amt_paid
+    gc.collect()
+
+    schema = pa.schema(
+        [("tx_id", pa.int64())] + [(col, pa.float32()) for col in STREAMING_1HOP_FEATURE_COLS]
+    )
+    with pq.ParquetWriter(out_path, schema=schema, compression="zstd") as writer:
+        for start in range(0, n, chunk_rows):
+            end = min(start + chunk_rows, n)
+            chunk_mat = out_arr[start:end]
+            arrays = [pa.array(tx_id[start:end], type=pa.int64())]
+            for j in range(n_feats):
+                arrays.append(pa.array(chunk_mat[:, j], type=pa.float32()))
+            writer.write_batch(pa.RecordBatch.from_arrays(arrays, schema=schema))
+    del out_arr
+    gc.collect()
+
+    return out_path
+

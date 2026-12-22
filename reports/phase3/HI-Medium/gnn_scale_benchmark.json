@@ -1,0 +1,48 @@
+{
+  "dataset": "HI-Medium",
+  "hardware": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "arch": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count_logical": 4,
+    "ram_total_gb": 15.64,
+    "device": "cpu",
+    "gpu": "none (CPU-only)",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "lightgbm": "4.7.0"
+  },
+  "graph_stats": {
+    "num_nodes": 2076983,
+    "num_edges": 31891251,
+    "edge_feat_dim": 47,
+    "n_train_pos": 15531,
+    "n_epoch_edges_1to20": 326151,
+    "n_train_batches_bs1024": 319,
+    "n_val_batches_bs8192": 779,
+    "n_test_batches_bs8192": 779,
+    "mmap_build_seconds": 169.88,
+    "mmap_load_seconds": 1.248,
+    "mmap_disk_gb": 7.24,
+    "peak_rss_mb": 9009.0
+  },
+  "measured_cpu_m3_dt1h": {
+    "avg_train_subgraph_nodes": 13556.1,
+    "avg_train_subgraph_edges": 40726.1,
+    "sec_per_train_batch_bs1024": 0.367,
+    "sec_per_eval_batch_bs8192": 1.211,
+    "projected_cpu_sec_per_epoch": 117.1,
+    "projected_cpu_min_12_epochs": 23.4,
+    "projected_cpu_min_full_val_eval": 15.7,
+    "projected_cpu_min_full_test_eval": 15.7,
+    "projected_cpu_min_single_m3_config": 54.9,
+    "projected_cpu_hours_all_10_medium_gnn_configs": 9.1
+  },
+  "gpu_requirement": {
+    "recommended_gpu": "1x NVIDIA T4 (16 GB VRAM) / L4 (24 GB VRAM) / A10G (24 GB VRAM)",
+    "recommended_host_ram_gb": 32,
+    "recommended_disk_gb": 40,
+    "estimated_gpu_hours_all_10_medium_configs": "1.5 - 2.5 GPU-hours",
+    "runner_command": "uv run python scripts/run_phase3_gpu.py --datasets HI-Medium LI-Medium --models M2 M3 --delta-ts 0 3600 86400 --include-no-format --device cuda --skip-existing"
+  }
+}

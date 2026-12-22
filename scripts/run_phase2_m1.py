@@ -35,7 +35,9 @@ def main() -> None:
             split_dir=split_dir,
             include_payment_format=True,
             num_boost_round=args.num_boost_round,
+            save_val_scores_path=split_dir / "m1_val_scores.npy",
             save_test_scores_path=split_dir / "m1_test_scores.npy",
+            save_model_path=split_dir / "models" / "m1_booster.txt",
         )
         (out_dir / "m1_results.json").write_text(json.dumps(m1, indent=2), encoding="utf-8")
         tm = m1["test_metrics"]
@@ -53,7 +55,9 @@ def main() -> None:
             split_dir=split_dir,
             include_payment_format=False,
             num_boost_round=args.num_boost_round,
+            save_val_scores_path=split_dir / "m1_no_format_val_scores.npy",
             save_test_scores_path=split_dir / "m1_no_format_test_scores.npy",
+            save_model_path=split_dir / "models" / "m1_no_format_booster.txt",
         )
         (out_dir / "m1_no_format_results.json").write_text(json.dumps(m1_nf, indent=2), encoding="utf-8")
         tm = m1_nf["test_metrics"]
