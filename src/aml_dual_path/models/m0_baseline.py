@@ -179,7 +179,10 @@ def _evaluate_on_test(
     test_buckets: np.ndarray,
     train_seconds: float,
     t_start: float,
+    seed: int = 42,
 ) -> dict:
+    from aml_dual_path.utils.provenance import collect_hardware_info
+
     t_pred0 = time.perf_counter()
     test_scores = booster.predict(X_test, num_iteration=booster.best_iteration)
     pred_seconds = time.perf_counter() - t_pred0
@@ -213,6 +216,8 @@ def _evaluate_on_test(
     return {
         "model_name": model_name,
         "include_payment_format": include_payment_format,
+        "seed": int(seed),
+        "hardware": collect_hardware_info(device="cpu"),
         "features": feature_names,
         "best_iteration": int(booster.best_iteration),
         "val_metrics": val_metrics,
@@ -289,6 +294,7 @@ def train_and_evaluate_m0(
         test_buckets,
         train_sec,
         t_start,
+        seed=seed,
     )
 
 
@@ -370,4 +376,5 @@ def run_m0_from_parquet_dir(
         test_buckets,
         train_sec,
         t_start,
+        seed=seed,
     )

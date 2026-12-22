@@ -190,4 +190,5 @@ def run_m1_from_parquet_dir(
         test_buckets,
         train_sec,
         t_start,
+        seed=seed,
     )

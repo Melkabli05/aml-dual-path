@@ -14,7 +14,8 @@
     ],
     "batch_size": 2048,
     "neg_ratio": 15,
-    "lr": 0.002
+    "lr": 0.002,
+    "seed": 42
   },
   "temporal_invariant_batches_verified": 12,
   "epoch_history": [
@@ -216,5 +217,18 @@
       "p99": 3.054
     },
     "peak_rss_mb": 5043.1
+  },
+  "seed": 42,
+  "hardware": {
+    "os": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "arch": "x86_64",
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count_logical": 4,
+    "ram_total_gb": 15.64,
+    "device": "cpu",
+    "gpu": "none (CPU-only)",
+    "python": "3.12.16",
+    "torch": "2.8.0+cpu",
+    "lightgbm": "4.7.0"
   }
 }

@@ -91,3 +91,5 @@ def test_gnn_trainer_runs_m2_and_m3_with_temporal_leakage_checks():
     assert 0.0 <= res_m3["test_metrics"]["pr_auc"] <= 1.0
     assert len(res_m3["test_typology_recall_at_1pct_fpr"]) == 9
     assert res_m3["test_metrics"]["pr_auc"] > 0.5
+    assert res_m2["seed"] == 42 and res_m3["seed"] == 42
+    assert "cpu_model" in res_m3["hardware"] and "gpu" in res_m3["hardware"]

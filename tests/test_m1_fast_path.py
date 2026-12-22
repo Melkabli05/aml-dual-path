@@ -81,3 +81,5 @@ def test_build_1hop_features_and_run_m1_with_and_without_format(tmp_path: Path):
         assert col in m1_nf["features"]
     assert len(m1["test_typology_recall_at_1pct_fpr"]) == 9
     assert m1_nf["test_metrics"]["pr_auc"] > 0.3
+    assert m1["seed"] == 42
+    assert "cpu_model" in m1["hardware"] and "gpu" in m1["hardware"]

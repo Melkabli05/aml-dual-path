@@ -311,11 +311,15 @@ def train_and_evaluate_gnn(
     typology_at_1pct = compute_typology_recall(y_test, test_scores, test_buckets, fpr_1pct_thresh)
     peak_rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
 
+    from aml_dual_path.utils.provenance import collect_hardware_info
+
     return {
         "model_name": model_name,
         "model_type": model_type,
         "include_payment_format": include_payment_format,
         "delta_t_seconds": int(delta_t_seconds),
+        "seed": int(seed),
+        "hardware": collect_hardware_info(device=device),
         "hyperparams": {
             "epochs": epochs,
             "best_epoch": best_epoch,
@@ -325,6 +329,8 @@ def train_and_evaluate_gnn(
             "batch_size": batch_size,
             "neg_ratio": neg_ratio,
             "lr": lr,
+            "pos_weight": pos_weight,
+            "seed": int(seed),
         },
         "temporal_invariant_batches_verified": int(verified_batches),
         "epoch_history": epoch_history,
