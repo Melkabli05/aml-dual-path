@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Large datasets & artifacts
+data/raw/
+data/processed/
+mlruns/
+*.csv
+*.parquet
+*.zip
+
+# Keep small audit reports and docs
+!reports/**/*.json
+!reports/**/*.md
+!reports/**/*.csv
+
+# OS / IDE
+.DS_Store
+.env

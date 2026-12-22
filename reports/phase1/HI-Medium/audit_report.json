@@ -1,0 +1,311 @@
+{
+  "dataset_name": "HI-Medium",
+  "primary_window_cutoff": "2022-09-16 23:59:59",
+  "raw_rows": 31898238,
+  "raw_illicit": 35230,
+  "dropped_post_window_rows": 6987,
+  "dropped_post_window_illicit": 4084,
+  "dropped_post_window_illicit_rate": 0.5845140976098468,
+  "sanitized_rows": 31891251,
+  "sanitized_illicit": 31146,
+  "sanitized_illicit_rate": 0.000976631490561471,
+  "unique_accounts_sanitized": 2076983,
+  "pattern_file_total_edges": 22743,
+  "pattern_file_unique_edges": 22743,
+  "pattern_file_attempts": 2756,
+  "overall_pattern_buckets": {
+    "FAN-IN": 1940,
+    "FAN-OUT": 1829,
+    "CYCLE": 1890,
+    "SCATTER-GATHER": 3369,
+    "GATHER-SCATTER": 2933,
+    "RANDOM": 1458,
+    "BIPARTITE": 1954,
+    "STACK": 3286,
+    "UNASSIGNED": 12487
+  },
+  "payment_format_audit": [
+    {
+      "payment_format": "ACH",
+      "total_tx": 3861424,
+      "illicit_tx": 26663,
+      "illicit_rate": 0.006904965629260087,
+      "share_of_illicit": 0.8560649842676428
+    },
+    {
+      "payment_format": "Cheque",
+      "total_tx": 12280058,
+      "illicit_tx": 2220,
+      "illicit_rate": 0.00018078090510647424,
+      "share_of_illicit": 0.0712772105567328
+    },
+    {
+      "payment_format": "Credit Card",
+      "total_tx": 8777816,
+      "illicit_tx": 1354,
+      "illicit_rate": 0.0001542524928752209,
+      "share_of_illicit": 0.043472677069286585
+    },
+    {
+      "payment_format": "Cash",
+      "total_tx": 3217531,
+      "illicit_tx": 666,
+      "illicit_rate": 0.00020699101267400376,
+      "share_of_illicit": 0.021383163167019843
+    },
+    {
+      "payment_format": "Bitcoin",
+      "total_tx": 689037,
+      "illicit_tx": 243,
+      "illicit_rate": 0.00035266611226973297,
+      "share_of_illicit": 0.00780196493931805
+    },
+    {
+      "payment_format": "Reinvestment",
+      "total_tx": 1945611,
+      "illicit_tx": 0,
+      "illicit_rate": 0.0,
+      "share_of_illicit": 0.0
+    },
+    {
+      "payment_format": "Wire",
+      "total_tx": 1119774,
+      "illicit_tx": 0,
+      "illicit_rate": 0.0,
+      "share_of_illicit": 0.0
+    }
+  ],
+  "daily_raw_audit": [
+    {
+      "day": "2022-09-01",
+      "total_tx": 4465985,
+      "illicit_tx": 1056,
+      "illicit_rate": 0.0002364539961509051
+    },
+    {
+      "day": "2022-09-02",
+      "total_tx": 3021258,
+      "illicit_tx": 1331,
+      "illicit_rate": 0.0004405449650443623
+    },
+    {
+      "day": "2022-09-03",
+      "total_tx": 828958,
+      "illicit_tx": 1373,
+      "illicit_rate": 0.0016562962176612083
+    },
+    {
+      "day": "2022-09-04",
+      "total_tx": 830607,
+      "illicit_tx": 1549,
+      "illicit_rate": 0.0018649012108012575
+    },
+    {
+      "day": "2022-09-05",
+      "total_tx": 1928599,
+      "illicit_tx": 1863,
+      "illicit_rate": 0.00096598618997521
+    },
+    {
+      "day": "2022-09-06",
+      "total_tx": 1929090,
+      "illicit_tx": 2041,
+      "illicit_rate": 0.00105801180867663
+    },
+    {
+      "day": "2022-09-07",
+      "total_tx": 1931015,
+      "illicit_tx": 2147,
+      "illicit_rate": 0.001111850503491687
+    },
+    {
+      "day": "2022-09-08",
+      "total_tx": 1930610,
+      "illicit_tx": 2154,
+      "illicit_rate": 0.0011157095425798065
+    },
+    {
+      "day": "2022-09-09",
+      "total_tx": 2621004,
+      "illicit_tx": 2199,
+      "illicit_rate": 0.0008389914704441504
+    },
+    {
+      "day": "2022-09-10",
+      "total_tx": 831874,
+      "illicit_tx": 2081,
+      "illicit_rate": 0.0025015807682413444
+    },
+    {
+      "day": "2022-09-11",
+      "total_tx": 830143,
+      "illicit_tx": 1966,
+      "illicit_rate": 0.002368266672127573
+    },
+    {
+      "day": "2022-09-12",
+      "total_tx": 1930240,
+      "illicit_tx": 2179,
+      "illicit_rate": 0.0011288751657824933
+    },
+    {
+      "day": "2022-09-13",
+      "total_tx": 1928626,
+      "illicit_tx": 2275,
+      "illicit_rate": 0.0011795962514245893
+    },
+    {
+      "day": "2022-09-14",
+      "total_tx": 1930957,
+      "illicit_tx": 2263,
+      "illicit_rate": 0.0011719577390899953
+    },
+    {
+      "day": "2022-09-15",
+      "total_tx": 1930419,
+      "illicit_tx": 2253,
+      "illicit_rate": 0.001167104136459494
+    },
+    {
+      "day": "2022-09-16",
+      "total_tx": 3021866,
+      "illicit_tx": 2416,
+      "illicit_rate": 0.0007995060005969822
+    },
+    {
+      "day": "2022-09-17",
+      "total_tx": 2020,
+      "illicit_tx": 1199,
+      "illicit_rate": 0.5935643564356435
+    },
+    {
+      "day": "2022-09-18",
+      "total_tx": 1591,
+      "illicit_tx": 916,
+      "illicit_rate": 0.5757385292269013
+    },
+    {
+      "day": "2022-09-19",
+      "total_tx": 1195,
+      "illicit_tx": 695,
+      "illicit_rate": 0.5815899581589958
+    },
+    {
+      "day": "2022-09-20",
+      "total_tx": 855,
+      "illicit_tx": 492,
+      "illicit_rate": 0.5754385964912281
+    },
+    {
+      "day": "2022-09-21",
+      "total_tx": 586,
+      "illicit_tx": 336,
+      "illicit_rate": 0.5733788395904437
+    },
+    {
+      "day": "2022-09-22",
+      "total_tx": 309,
+      "illicit_tx": 184,
+      "illicit_rate": 0.5954692556634305
+    },
+    {
+      "day": "2022-09-23",
+      "total_tx": 134,
+      "illicit_tx": 84,
+      "illicit_rate": 0.6268656716417911
+    },
+    {
+      "day": "2022-09-24",
+      "total_tx": 104,
+      "illicit_tx": 65,
+      "illicit_rate": 0.625
+    },
+    {
+      "day": "2022-09-25",
+      "total_tx": 102,
+      "illicit_tx": 59,
+      "illicit_rate": 0.5784313725490197
+    },
+    {
+      "day": "2022-09-26",
+      "total_tx": 59,
+      "illicit_tx": 37,
+      "illicit_rate": 0.6271186440677966
+    },
+    {
+      "day": "2022-09-27",
+      "total_tx": 25,
+      "illicit_tx": 14,
+      "illicit_rate": 0.56
+    },
+    {
+      "day": "2022-09-28",
+      "total_tx": 7,
+      "illicit_tx": 3,
+      "illicit_rate": 0.42857142857142855
+    }
+  ],
+  "splits": {
+    "train": {
+      "rows": 19134750,
+      "illicit": 15531,
+      "illicit_rate": 0.0008116646415552856,
+      "min_timestamp_epoch": 1661990400,
+      "max_timestamp_epoch": 1662756060,
+      "min_timestamp_str": "2022/09/01 00:00",
+      "max_timestamp_str": "2022/09/09 20:41",
+      "pattern_buckets": {
+        "FAN-IN": 863,
+        "FAN-OUT": 935,
+        "CYCLE": 948,
+        "SCATTER-GATHER": 1581,
+        "GATHER-SCATTER": 1015,
+        "RANDOM": 674,
+        "BIPARTITE": 1028,
+        "STACK": 1633,
+        "UNASSIGNED": 6854
+      }
+    },
+    "val": {
+      "rows": 6378250,
+      "illicit": 9056,
+      "illicit_rate": 0.0014198251871594873,
+      "min_timestamp_epoch": 1662756060,
+      "max_timestamp_epoch": 1663134120,
+      "min_timestamp_str": "2022/09/09 20:41",
+      "max_timestamp_str": "2022/09/14 05:42",
+      "pattern_buckets": {
+        "FAN-IN": 603,
+        "FAN-OUT": 569,
+        "CYCLE": 564,
+        "SCATTER-GATHER": 1111,
+        "GATHER-SCATTER": 1092,
+        "RANDOM": 452,
+        "BIPARTITE": 606,
+        "STACK": 924,
+        "UNASSIGNED": 3135
+      }
+    },
+    "test": {
+      "rows": 6378251,
+      "illicit": 6559,
+      "illicit_rate": 0.0010283383328752664,
+      "min_timestamp_epoch": 1663134120,
+      "max_timestamp_epoch": 1663372740,
+      "min_timestamp_str": "2022/09/14 05:42",
+      "max_timestamp_str": "2022/09/16 23:59",
+      "pattern_buckets": {
+        "FAN-IN": 474,
+        "FAN-OUT": 325,
+        "CYCLE": 378,
+        "SCATTER-GATHER": 677,
+        "GATHER-SCATTER": 826,
+        "RANDOM": 332,
+        "BIPARTITE": 320,
+        "STACK": 729,
+        "UNASSIGNED": 2498
+      }
+    }
+  },
+  "elapsed_seconds": 147.09
+}

@@ -1,0 +1,212 @@
+{
+  "model_name": "M0-NoFormat",
+  "include_payment_format": false,
+  "features": [
+    "amount_received",
+    "amount_paid",
+    "log1p_amount_received",
+    "log1p_amount_paid",
+    "amount_diff",
+    "amount_ratio",
+    "same_currency",
+    "same_bank",
+    "self_transfer",
+    "hour_of_day",
+    "day_of_week",
+    "receiving_currency",
+    "payment_currency"
+  ],
+  "best_iteration": 122,
+  "val_metrics": {
+    "pr_auc": 0.014319432583624213,
+    "minority_f1": 0.049739880725796215,
+    "precision_at_f1_thresh": 0.03489407156845291,
+    "recall_at_f1_thresh": 0.08657243816254417,
+    "fpr_at_f1_thresh": 0.0034045124076924017,
+    "recall_at_1pct_fpr": 0.17314487632508835,
+    "actual_fpr_at_1pct_thresh": 0.010001265466242668,
+    "recall_at_05pct_fpr": 0.11020318021201414,
+    "actual_fpr_at_05pct_thresh": 0.005002516801968978,
+    "oracle_test_recall_at_1pct_fpr": 0.17314487632508835,
+    "oracle_test_recall_at_05pct_fpr": 0.10998233215547704,
+    "f1_threshold": 0.015443184466562586,
+    "fpr_1pct_threshold": 0.010876524287265817,
+    "fpr_05pct_threshold": 0.013746931419551973
+  },
+  "test_metrics": {
+    "pr_auc": 0.006594536276569737,
+    "minority_f1": 0.015875754961173424,
+    "precision_at_f1_thresh": 0.01828662293778573,
+    "recall_at_f1_thresh": 0.014026528434212532,
+    "fpr_at_f1_thresh": 0.0007751473235052793,
+    "recall_at_1pct_fpr": 0.042994358896173195,
+    "actual_fpr_at_1pct_thresh": 0.0028369230653333528,
+    "recall_at_05pct_fpr": 0.02180210397926513,
+    "actual_fpr_at_05pct_thresh": 0.001327747794463386,
+    "oracle_test_recall_at_1pct_fpr": 0.12456167098643085,
+    "oracle_test_recall_at_05pct_fpr": 0.06876048178075926,
+    "f1_threshold": 0.015443184466562586,
+    "fpr_1pct_threshold": 0.010876524287265817,
+    "fpr_05pct_threshold": 0.013746931419551973
+  },
+  "test_typology_recall_at_f1": {
+    "FAN-IN": {
+      "total": 474,
+      "detected": 10,
+      "recall": 0.02109704641350211
+    },
+    "FAN-OUT": {
+      "total": 325,
+      "detected": 7,
+      "recall": 0.021538461538461538
+    },
+    "CYCLE": {
+      "total": 378,
+      "detected": 9,
+      "recall": 0.023809523809523808
+    },
+    "SCATTER-GATHER": {
+      "total": 677,
+      "detected": 16,
+      "recall": 0.023633677991137372
+    },
+    "GATHER-SCATTER": {
+      "total": 826,
+      "detected": 21,
+      "recall": 0.025423728813559324
+    },
+    "RANDOM": {
+      "total": 332,
+      "detected": 4,
+      "recall": 0.012048192771084338
+    },
+    "BIPARTITE": {
+      "total": 320,
+      "detected": 11,
+      "recall": 0.034375
+    },
+    "STACK": {
+      "total": 729,
+      "detected": 9,
+      "recall": 0.012345679012345678
+    },
+    "UNASSIGNED": {
+      "total": 2498,
+      "detected": 5,
+      "recall": 0.0020016012810248197
+    }
+  },
+  "test_typology_recall_at_1pct_fpr": {
+    "FAN-IN": {
+      "total": 474,
+      "detected": 34,
+      "recall": 0.07172995780590717
+    },
+    "FAN-OUT": {
+      "total": 325,
+      "detected": 20,
+      "recall": 0.06153846153846154
+    },
+    "CYCLE": {
+      "total": 378,
+      "detected": 25,
+      "recall": 0.06613756613756613
+    },
+    "SCATTER-GATHER": {
+      "total": 677,
+      "detected": 44,
+      "recall": 0.06499261447562776
+    },
+    "GATHER-SCATTER": {
+      "total": 826,
+      "detected": 67,
+      "recall": 0.0811138014527845
+    },
+    "RANDOM": {
+      "total": 332,
+      "detected": 19,
+      "recall": 0.0572289156626506
+    },
+    "BIPARTITE": {
+      "total": 320,
+      "detected": 26,
+      "recall": 0.08125
+    },
+    "STACK": {
+      "total": 729,
+      "detected": 35,
+      "recall": 0.04801097393689986
+    },
+    "UNASSIGNED": {
+      "total": 2498,
+      "detected": 12,
+      "recall": 0.004803843074459567
+    }
+  },
+  "feature_importance_gain": [
+    {
+      "feature": "amount_received",
+      "gain": 68470.13219034672
+    },
+    {
+      "feature": "amount_paid",
+      "gain": 53993.4104654789
+    },
+    {
+      "feature": "log1p_amount_received",
+      "gain": 30710.59038710594
+    },
+    {
+      "feature": "day_of_week",
+      "gain": 28767.265934467316
+    },
+    {
+      "feature": "receiving_currency",
+      "gain": 23256.054138183594
+    },
+    {
+      "feature": "self_transfer",
+      "gain": 21442.485148191452
+    },
+    {
+      "feature": "payment_currency",
+      "gain": 20703.568349957466
+    },
+    {
+      "feature": "hour_of_day",
+      "gain": 19075.62769496441
+    },
+    {
+      "feature": "log1p_amount_paid",
+      "gain": 10709.410217881203
+    },
+    {
+      "feature": "same_bank",
+      "gain": 8070.040627241135
+    },
+    {
+      "feature": "amount_ratio",
+      "gain": 1437.7457518577576
+    },
+    {
+      "feature": "same_currency",
+      "gain": 977.0797436237335
+    },
+    {
+      "feature": "amount_diff",
+      "gain": 60.68238067626953
+    }
+  ],
+  "systems": {
+    "train_seconds": 279.83,
+    "total_seconds": 338.54,
+    "batch_predict_seconds": 16.983,
+    "batch_throughput_tx_per_sec": 375577.0,
+    "single_event_latency_ms": {
+      "p50": 0.07,
+      "p95": 0.132,
+      "p99": 0.202
+    },
+    "peak_rss_mb": 4420.6
+  }
+}

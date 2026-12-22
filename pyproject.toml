@@ -1,0 +1,31 @@
+[project]
+name = "aml-dual-path"
+version = "0.1.0"
+description = "Latency-Aware Anti-Money Laundering on Financial Transaction Streams: Dual-Path Big Data & Directed Multigraph GNN"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.2.0",
+    "lightgbm>=4.5.0",
+    "numpy>=2.1.0",
+    "polars>=1.20.0",
+    "pyarrow>=18.0.0",
+    "scikit-learn>=1.6.0",
+    "scipy>=1.14.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aml_dual_path"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
