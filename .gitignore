@@ -24,3 +24,5 @@ mlruns/
 # OS / IDE
 .DS_Store
 .env
+.coverage
+htmlcov/

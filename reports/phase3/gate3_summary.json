@@ -1548,5 +1548,281 @@
     "blocked_pending_gpu_decision": [
       "Full 32M-edge M2/M3 GNN training across HI-Medium & LI-Medium (10 configs: ~9.1 CPU-hours vs 1.5-2.5 GPU-hours; single CPU config ~54.9 min > 10-min command timeout)"
     ]
+  },
+  "calibrated_test_fpr": {
+    "scaling": {
+      "HI-Small/M0": {
+        "actual_test_fpr_at_1pct_thr": 0.009351230645614484,
+        "actual_test_fpr_at_05pct_thr": 0.004414845633216833
+      },
+      "HI-Small/M0-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.009812630323226249,
+        "actual_test_fpr_at_05pct_thr": 0.005365250097357304
+      },
+      "HI-Small/M1": {
+        "actual_test_fpr_at_1pct_thr": 0.014854506287556505,
+        "actual_test_fpr_at_05pct_thr": 0.004532167346113842
+      },
+      "HI-Small/M1-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.014001705601372368,
+        "actual_test_fpr_at_05pct_thr": 0.003733590981016558
+      },
+      "HI-Medium/M0": {
+        "actual_test_fpr_at_1pct_thr": 0.006478342016531873,
+        "actual_test_fpr_at_05pct_thr": 0.003196168301920432
+      },
+      "HI-Medium/M0-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.0028369230653333528,
+        "actual_test_fpr_at_05pct_thr": 0.001327747794463386
+      },
+      "HI-Medium/M1": {
+        "actual_test_fpr_at_1pct_thr": 0.008846158916658244,
+        "actual_test_fpr_at_05pct_thr": 0.0045166966639316524
+      },
+      "HI-Medium/M1-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.016745630516980418,
+        "actual_test_fpr_at_05pct_thr": 0.008705223039657284
+      },
+      "LI-Medium/M0": {
+        "actual_test_fpr_at_1pct_thr": 0.001963499338083339,
+        "actual_test_fpr_at_05pct_thr": 0.001168238885482815
+      },
+      "LI-Medium/M0-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.0005668311720327004,
+        "actual_test_fpr_at_05pct_thr": 0.00028333554772603213
+      },
+      "LI-Medium/M1": {
+        "actual_test_fpr_at_1pct_thr": 0.008102596282061338,
+        "actual_test_fpr_at_05pct_thr": 0.003997432371646596
+      },
+      "LI-Medium/M1-NoFormat": {
+        "actual_test_fpr_at_1pct_thr": 0.011849348728431682,
+        "actual_test_fpr_at_05pct_thr": 0.005469496607176874
+      }
+    },
+    "m4_hi_small": {
+      "dt0/M1_only": {
+        "actual_test_fpr_at_1pct_thr": 0.014854506287556505,
+        "actual_test_fpr_at_05pct_thr": 0.004532167346113842
+      },
+      "dt0/M3_only_dt0": {
+        "actual_test_fpr_at_1pct_thr": 0.015115768925520431,
+        "actual_test_fpr_at_05pct_thr": 0.007613094680594101
+      },
+      "dt0/M4_full_fusion_100pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014110154243546074,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_topk_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015155204795401778,
+        "actual_test_fpr_at_05pct_thr": 0.005088213111440839
+      },
+      "dt0/M4_structural_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014934363924066232,
+        "actual_test_fpr_at_05pct_thr": 0.00454498400382528
+      },
+      "dt0/M4_hybrid_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01494718058177767,
+        "actual_test_fpr_at_05pct_thr": 0.00477272615239006
+      },
+      "dt0/M4_topk_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014100295276075736,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_structural_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015618576266507608,
+        "actual_test_fpr_at_05pct_thr": 0.00454498400382528
+      },
+      "dt0/M4_hybrid_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014045085058241851,
+        "actual_test_fpr_at_05pct_thr": 0.0052055348243378475
+      },
+      "dt0/M4_topk_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014112126037040141,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_structural_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01558406988036143,
+        "actual_test_fpr_at_05pct_thr": 0.004540054520090111
+      },
+      "dt0/M4_hybrid_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014094379895593534,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_topk_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014110154243546074,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_structural_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01534844055782038,
+        "actual_test_fpr_at_05pct_thr": 0.004559772455030785
+      },
+      "dt0/M4_hybrid_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014112126037040141,
+        "actual_test_fpr_at_05pct_thr": 0.0052006053406026785
+      },
+      "dt0/M4_structural_rule_trigger": {
+        "actual_test_fpr_at_1pct_thr": 0.014726339710442125,
+        "actual_test_fpr_at_05pct_thr": 0.004672164684192625
+      },
+      "dt1h/M1_only": {
+        "actual_test_fpr_at_1pct_thr": 0.014854506287556505,
+        "actual_test_fpr_at_05pct_thr": 0.004532167346113842
+      },
+      "dt1h/M3_only_dt1h": {
+        "actual_test_fpr_at_1pct_thr": 0.016813483123912433,
+        "actual_test_fpr_at_05pct_thr": 0.006682408151394304
+      },
+      "dt1h/M4_full_fusion_100pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014646482073932397,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_topk_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015447030232523747,
+        "actual_test_fpr_at_05pct_thr": 0.004865400446611226
+      },
+      "dt1h/M4_structural_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01496591261997131,
+        "actual_test_fpr_at_05pct_thr": 0.004545969900572313
+      },
+      "dt1h/M4_hybrid_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014985630554911984,
+        "actual_test_fpr_at_05pct_thr": 0.004677094167927793
+      },
+      "dt1h/M4_topk_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014661270525137902,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_structural_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015757587707839357,
+        "actual_test_fpr_at_05pct_thr": 0.004545969900572313
+      },
+      "dt1h/M4_hybrid_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014668171802367139,
+        "actual_test_fpr_at_05pct_thr": 0.005031031100112885
+      },
+      "dt1h/M4_topk_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014645496177185363,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_structural_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015668857000606325,
+        "actual_test_fpr_at_05pct_thr": 0.004515407101414269
+      },
+      "dt1h/M4_hybrid_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014659298731643835,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_topk_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014646482073932397,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_structural_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015502240450357634,
+        "actual_test_fpr_at_05pct_thr": 0.004549913487560448
+      },
+      "dt1h/M4_hybrid_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014646482073932397,
+        "actual_test_fpr_at_05pct_thr": 0.005041875964330256
+      },
+      "dt1h/M4_structural_rule_trigger": {
+        "actual_test_fpr_at_1pct_thr": 0.014507470632600647,
+        "actual_test_fpr_at_05pct_thr": 0.004672164684192625
+      },
+      "dt24h/M1_only": {
+        "actual_test_fpr_at_1pct_thr": 0.014854506287556505,
+        "actual_test_fpr_at_05pct_thr": 0.004532167346113842
+      },
+      "dt24h/M3_only_dt24h": {
+        "actual_test_fpr_at_1pct_thr": 0.01735868402502206,
+        "actual_test_fpr_at_05pct_thr": 0.006504946736928242
+      },
+      "dt24h/M4_full_fusion_100pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014450288621272693,
+        "actual_test_fpr_at_05pct_thr": 0.005007369578184076
+      },
+      "dt24h/M4_topk_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01595871064423423,
+        "actual_test_fpr_at_05pct_thr": 0.0047825851198603974
+      },
+      "dt24h/M4_structural_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014967884413465377,
+        "actual_test_fpr_at_05pct_thr": 0.004541040416837144
+      },
+      "dt24h/M4_hybrid_1pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01516112017588398,
+        "actual_test_fpr_at_05pct_thr": 0.0048210350929947104
+      },
+      "dt24h/M4_topk_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01448380911067184,
+        "actual_test_fpr_at_05pct_thr": 0.005001454197701875
+      },
+      "dt24h/M4_structural_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01579012230049147,
+        "actual_test_fpr_at_05pct_thr": 0.004536110933101976
+      },
+      "dt24h/M4_hybrid_5pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014445359137537526,
+        "actual_test_fpr_at_05pct_thr": 0.0049787785725201
+      },
+      "dt24h/M4_topk_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014495639871636243,
+        "actual_test_fpr_at_05pct_thr": 0.005007369578184076
+      },
+      "dt24h/M4_structural_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.015686603142052932,
+        "actual_test_fpr_at_05pct_thr": 0.0044947032697265615
+      },
+      "dt24h/M4_hybrid_10pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014484795007418873,
+        "actual_test_fpr_at_05pct_thr": 0.005001454197701875
+      },
+      "dt24h/M4_topk_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014450288621272693,
+        "actual_test_fpr_at_05pct_thr": 0.005007369578184076
+      },
+      "dt24h/M4_structural_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.01570237749000547,
+        "actual_test_fpr_at_05pct_thr": 0.004520336585149437
+      },
+      "dt24h/M4_hybrid_20pct": {
+        "actual_test_fpr_at_1pct_thr": 0.014496625768383278,
+        "actual_test_fpr_at_05pct_thr": 0.005007369578184076
+      },
+      "dt24h/M4_structural_rule_trigger": {
+        "actual_test_fpr_at_1pct_thr": 0.014719438433212889,
+        "actual_test_fpr_at_05pct_thr": 0.004704699276844736
+      }
+    }
+  },
+  "escalation_budget_semantics": {
+    "definition": "Top-K gating escalates a transaction iff its M1 score >= tau_K, where tau_K is the (1-K) quantile of the VALIDATION M1 scores. K is therefore a nominal budget fixed on validation; the realised test rate is the fraction of TEST scores above that frozen threshold and is reported as the headline.",
+    "why_actual_differs": "Chronological split: test is a later period whose M1 score distribution is shifted upward relative to validation (more transactions in the high-score tail), and tau_K is never re-fit on test (that would leak). Structural gating tracks nominal closely (5.14% for K=5%) because its score is less drifted.",
+    "rates": {
+      "M4_topk_1pct": {
+        "nominal": 0.01,
+        "actual_test_rate": 0.013395,
+        "actual_val_rate": 0.010000521937629438,
+        "actual_test_rate_recomputed": 0.01339507291363024
+      },
+      "M4_topk_5pct": {
+        "nominal": 0.05,
+        "actual_test_rate": 0.129106,
+        "actual_val_rate": 0.05000064011218704,
+        "actual_test_rate_recomputed": 0.12910557704579653
+      },
+      "M4_topk_10pct": {
+        "nominal": 0.1,
+        "actual_test_rate": 0.186686,
+        "actual_val_rate": 0.10000029543639402,
+        "actual_test_rate_recomputed": 0.18668607353601563
+      },
+      "M4_topk_20pct": {
+        "nominal": 0.2,
+        "actual_test_rate": 0.29814,
+        "actual_val_rate": 0.20000059087278804,
+        "actual_test_rate_recomputed": 0.2981403282098148
+      }
+    }
   }
 }

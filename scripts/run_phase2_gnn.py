@@ -32,6 +32,12 @@ def main() -> None:
     parser.add_argument("--eval-batch-size", type=int, default=8192)
     parser.add_argument("--fanouts", type=int, nargs="+", default=[10, 5])
     parser.add_argument("--neg-ratio", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--run-tag",
+        default="",
+        help="Suffix for artifact names (e.g. 'eq12') so reruns never overwrite gate artifacts.",
+    )
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--reports-dir", type=Path, default=Path("reports/phase2"))
@@ -63,7 +69,8 @@ def main() -> None:
         )
     )
     fmt_tag = "" if include_payment_format else "_no_format"
-    slug = f"{args.model.lower()}{fmt_tag}_dt{dt_tag}"
+    tag = f"_{args.run_tag}" if args.run_tag else ""
+    slug = f"{args.model.lower()}{fmt_tag}_dt{dt_tag}{tag}"
 
     res = train_and_evaluate_gnn(
         graph=graph,
@@ -77,6 +84,7 @@ def main() -> None:
         hidden_dim=args.hidden_dim,
         fanouts=tuple(args.fanouts),
         neg_ratio=args.neg_ratio,
+        seed=args.seed,
         device=args.device,
         save_val_scores_path=split_dir / f"{slug}_val_scores.npy",
         save_test_scores_path=split_dir / f"{slug}_test_scores.npy",
